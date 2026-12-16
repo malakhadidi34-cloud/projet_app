@@ -1,0 +1,272 @@
+
+{% extends "base.html" %}
+
+{% block title %}Modifier un étudiant | ClasseNote{% endblock %}
+{% block page_name %}Modifier un étudiant{% endblock %}
+
+{% block extra_css %}
+<style>
+    .edit-page {
+        max-width: 760px;
+        margin: 10px auto;
+    }
+
+    .edit-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+    }
+
+    .edit-card-header {
+        padding: 25px 28px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .edit-icon {
+        width: 48px;
+        height: 48px;
+        display: grid;
+        place-items: center;
+        background: rgba(37,99,235,.10);
+        color: #3b82f6;
+        border-radius: 12px;
+        font-size: 21px;
+    }
+
+    .edit-card-header h1 {
+        color: var(--text);
+        font-size: 21px;
+        margin: 0 0 5px;
+    }
+
+    .edit-card-header p {
+        color: var(--muted);
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .edit-form {
+        padding: 27px 28px;
+    }
+
+    .edit-fields {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .edit-field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .edit-field label {
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .edit-field input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px 13px;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        background: var(--surface);
+        color: var(--text);
+        font-size: 13px;
+        outline: none;
+        transition: .2s;
+    }
+
+    .edit-field input:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59,130,246,.12);
+    }
+
+    .edit-field input::placeholder {
+        color: var(--muted);
+    }
+
+    .edit-form-footer {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 10px;
+        margin-top: 28px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border);
+    }
+
+    .edit-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 11px 17px;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+    .edit-save {
+        background: #2563eb;
+        color: white;
+        border: none;
+    }
+
+    .edit-save:hover {
+        background: #1d4ed8;
+        transform: translateY(-1px);
+    }
+
+    .edit-cancel {
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+    }
+
+    .edit-cancel:hover {
+        border-color: #94a3b8;
+    }
+
+    .edit-info {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 13px 15px;
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 22px;
+    }
+
+    @media (max-width: 550px) {
+        .edit-card-header,
+        .edit-form {
+            padding: 20px;
+        }
+
+        .edit-fields {
+            grid-template-columns: 1fr;
+        }
+
+        .edit-form-footer {
+            flex-direction: column-reverse;
+        }
+
+        .edit-btn {
+            width: 100%;
+            box-sizing: border-box;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="edit-page">
+
+    <div class="edit-card">
+
+        <div class="edit-card-header">
+
+            <div class="edit-icon">✎</div>
+
+            <div>
+                <h1>Modifier un étudiant</h1>
+                <p>Mettez à jour les informations de l'étudiant.</p>
+            </div>
+
+        </div>
+
+
+        <form method="POST" class="edit-form">
+
+            <div class="edit-fields">
+
+                <div class="edit-field">
+                    <label for="matricule">Matricule</label>
+                    <input
+                        type="text"
+                        id="matricule"
+                        name="matricule"
+                        value="{{ student.matricule }}"
+                        required
+                    >
+                </div>
+
+                <div class="edit-field">
+                    <label for="group_name">Groupe</label>
+                    <input
+                        type="text"
+                        id="group_name"
+                        name="group_name"
+                        value="{{ enrollment.group_name or '' }}"
+                        placeholder="Ex : G1"
+                    >
+                </div>
+
+                <div class="edit-field">
+                    <label for="last_name">Nom</label>
+                    <input
+                        type="text"
+                        id="last_name"
+                        name="last_name"
+                        value="{{ student.last_name }}"
+                        required
+                    >
+                </div>
+
+                <div class="edit-field">
+                    <label for="first_name">Prénom</label>
+                    <input
+                        type="text"
+                        id="first_name"
+                        name="first_name"
+                        value="{{ student.first_name }}"
+                        required
+                    >
+                </div>
+
+            </div>
+
+
+            <div class="edit-info">
+                <strong>Module :</strong>
+                {{ enrollment.module.name }} ({{ enrollment.module.code }})
+                <br>
+                La modification du groupe concerne uniquement cette inscription.
+            </div>
+
+
+            <div class="edit-form-footer">
+
+                <a
+                    href="{{ url_for('students') }}"
+                    class="edit-btn edit-cancel"
+                >
+                    Annuler
+                </a>
+
+                <button type="submit" class="edit-btn edit-save">
+                    Enregistrer les modifications
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,856 @@
+
+{% extends "base.html" %}
+
+{% block title %}Justifications | ClasseNote{% endblock %}
+{% block page_name %}Justifications{% endblock %}
+
+{% block extra_css %}
+<style>
+.justification-page {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.justification-header h2 {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+}
+
+.justification-header p {
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.stat-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 20px;
+}
+
+.stat-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    background: rgba(59, 130, 246, 0.10);
+    color: #3b82f6;
+    font-size: 19px;
+    margin-bottom: 14px;
+}
+
+.stat-card h3 {
+    font-size: 28px;
+    color: var(--text-primary);
+    font-weight: 800;
+}
+
+.stat-card p {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-top: 3px;
+}
+
+.justification-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 22px;
+}
+
+.card-heading {
+    margin-bottom: 20px;
+}
+
+.card-heading h3 {
+    color: var(--text-primary);
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.card-heading p {
+    color: var(--text-secondary);
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.justification-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-group.full-width {
+    grid-column: 1 / -1;
+}
+
+.form-group label {
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea,
+.filter-control {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid var(--border-color);
+    border-radius: 9px;
+    background: var(--input-bg);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus,
+.filter-control:focus {
+    border-color: #3b82f6;
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+.form-hint {
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.submit-btn {
+    grid-column: 1 / -1;
+    justify-self: start;
+    padding: 11px 20px;
+    border: none;
+    border-radius: 9px;
+    background: #2563eb;
+    color: white;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.submit-btn:hover {
+    background: #1d4ed8;
+    transform: translateY(-1px);
+}
+
+.filters-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.filter-control {
+    min-width: 0;
+}
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.justification-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 760px;
+}
+
+.justification-table th {
+    text-align: left;
+    padding: 13px 14px;
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.justification-table td {
+    padding: 15px 14px;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-primary);
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.justification-table tr:last-child td {
+    border-bottom: none;
+}
+
+.student-name {
+    font-weight: 700;
+}
+
+.student-matricule {
+    display: block;
+    color: var(--text-secondary);
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.status-done {
+    background: rgba(16, 185, 129, 0.12);
+    color: #10b981;
+}
+
+.status-pending {
+    background: rgba(245, 158, 11, 0.12);
+    color: #d97706;
+}
+
+.document-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #3b82f6;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.document-link:hover {
+    text-decoration: underline;
+}
+
+.no-document {
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.empty-state {
+    padding: 35px 15px;
+    text-align: center;
+    color: var(--text-secondary);
+}
+
+.empty-state .empty-icon {
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+.empty-state h4 {
+    color: var(--text-primary);
+    font-size: 15px;
+    margin-bottom: 5px;
+}
+
+.empty-state p {
+    font-size: 13px;
+}
+
+@media (max-width: 800px) {
+    .filters-row {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .filters-row input {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 600px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .justification-form {
+        grid-template-columns: 1fr;
+    }
+
+    .form-group.full-width,
+    .submit-btn {
+        grid-column: 1;
+    }
+
+    .filters-row {
+        grid-template-columns: 1fr;
+    }
+
+    .filters-row input {
+        grid-column: 1;
+    }
+
+    .justification-card {
+        padding: 16px;
+    }
+}
+
+/* ===== CLEAR INTERACTIVE ELEMENTS ===== */
+
+.submit-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 46px;
+    padding: 12px 24px;
+    background: #2563eb;
+    color: #ffffff;
+    border: 2px solid #2563eb;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.22);
+    transition: all 0.2s ease;
+}
+
+.submit-btn:hover {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    box-shadow: 0 6px 14px rgba(37, 99, 235, 0.30);
+    transform: translateY(-2px);
+}
+
+.submit-btn:focus-visible {
+    outline: 3px solid rgba(59, 130, 246, 0.4);
+    outline-offset: 3px;
+}
+
+.form-group input[type="file"] {
+    padding: 10px;
+    border: 2px dashed #93b4f5;
+    border-radius: 10px;
+    background: rgba(59, 130, 246, 0.05);
+    cursor: pointer;
+}
+
+.form-group input[type="file"]:hover {
+    border-color: #2563eb;
+    background: rgba(59, 130, 246, 0.10);
+}
+
+.form-group input[type="file"]::file-selector-button {
+    padding: 9px 15px;
+    margin-right: 12px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.form-group input[type="file"]::file-selector-button:hover {
+    background: #1d4ed8;
+}
+
+.document-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 11px;
+    background: rgba(37, 99, 235, 0.10);
+    color: #2563eb;
+    border: 1px solid rgba(37, 99, 235, 0.25);
+    border-radius: 7px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.document-link:hover {
+    background: #2563eb;
+    color: #ffffff;
+    text-decoration: none;
+}
+
+.document-link:focus-visible {
+    outline: 3px solid rgba(59, 130, 246, 0.4);
+    outline-offset: 3px;
+}
+
+
+/* ===== JUSTIFICATION FORM LAYOUT ===== */
+
+.justification-form {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    width: 100%;
+}
+
+.justification-form .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+}
+
+.justification-form .form-group label {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.justification-form select,
+.justification-form textarea {
+    width: 100%;
+    min-height: 48px;
+    padding: 13px 15px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    font-size: 14px;
+}
+
+.justification-form textarea {
+    min-height: 120px;
+}
+
+.justification-form .form-hint {
+    display: block;
+    line-height: 1.6;
+    margin-top: 2px;
+    font-size: 12px;
+}
+
+.justification-form .submit-btn {
+    align-self: flex-start;
+    min-width: 230px;
+    min-height: 48px;
+    margin-top: 2px;
+    padding: 13px 22px;
+}
+
+@media (max-width: 600px) {
+    .justification-form .submit-btn {
+        width: 100%;
+    }
+}
+
+
+
+/* ===== READABLE ABSENCE SELECTOR ===== */
+
+.justification-form select,
+.justification-form select.filter-control {
+    width: 100%;
+    min-height: 52px;
+    padding: 13px 42px 13px 15px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    background-color: #ffffff;
+    color: #172033;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    cursor: pointer;
+    color-scheme: light;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.justification-form select:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .15);
+}
+
+.justification-form select option {
+    background-color: #ffffff;
+    color: #172033;
+    padding: 12px;
+    font-size: 14px;
+}
+
+html[data-theme="dark"] .justification-form select,
+html[data-theme="dark"] .justification-form select.filter-control {
+    background-color: #17243a;
+    color: #f1f5f9;
+    border-color: #475569;
+    color-scheme: dark;
+}
+
+html[data-theme="dark"] .justification-form select option {
+    background-color: #17243a;
+    color: #f1f5f9;
+}
+
+html[data-theme="dark"] .justification-form select:focus {
+    border-color: #7298ff;
+    box-shadow: 0 0 0 3px rgba(114, 152, 255, .2);
+}
+
+.justification-form select:hover {
+    border-color: #3b82f6;
+}
+
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+{% set stats = namespace(justified=0, pending=0) %}
+
+{% for record in absence_records %}
+    {% if record.justification %}
+        {% set stats.justified = stats.justified + 1 %}
+    {% else %}
+        {% set stats.pending = stats.pending + 1 %}
+    {% endif %}
+{% endfor %}
+
+<div class="justification-page">
+
+    <div class="justification-header">
+        <h2>Justifications d'absence</h2>
+        <p>Consultez les absences et gérez les documents justificatifs des étudiants.</p>
+    </div>
+
+    <!-- STATISTICS -->
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <div class="stat-icon">▣</div>
+            <h3>{{ absence_records|length }}</h3>
+            <p>Total des absences</p>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">✓</div>
+            <h3>{{ stats.justified }}</h3>
+            <p>Absences justifiées</p>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">◷</div>
+            <h3>{{ stats.pending }}</h3>
+            <p>En attente de justification</p>
+        </div>
+
+    </div>
+
+    <!-- ADD JUSTIFICATION -->
+    <div class="justification-card">
+
+        <div class="card-heading">
+            <h3>Ajouter une justification</h3>
+            <p>Sélectionnez une absence et joignez le document correspondant.</p>
+        </div>
+
+        {% set pending_records = absence_records
+            | selectattr('justification', 'none')
+            | list
+        %}
+
+        {% if pending_records %}
+
+        <form method="POST"
+              action="{{ url_for('justifications') }}"
+              enctype="multipart/form-data"
+              class="justification-form">
+
+            <div class="form-group full-width">
+                <label for="attendance_record_id">Absence concernée</label>
+
+                <select name="attendance_record_id"
+                        id="attendance_record_id"
+                        required>
+
+                    <option value="">Sélectionner une absence</option>
+
+                    {% for record in pending_records %}
+                    <option value="{{ record.id }}">
+                        {{ record.enrollment.student.first_name }}
+                        {{ record.enrollment.student.last_name }}
+                        — {{ record.enrollment.student.matricule }}
+                        | {{ record.session.module.name }}
+                        | {{ record.session.group_name or record.enrollment.group_name or '—' }}
+                        | {{ record.session.session_date.strftime('%d/%m/%Y') }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div class="form-group full-width">
+                <label for="reason">Motif de l'absence</label>
+
+                <textarea name="reason"
+                          id="reason"
+                          maxlength="500"
+                          placeholder="Saisissez le motif de l'absence..."
+                          required></textarea>
+
+                <span class="form-hint">500 caractères maximum.</span>
+            </div>
+
+            <div class="form-group full-width">
+                <label for="document">Document justificatif</label>
+
+                <input type="file"
+                       name="document"
+                       id="document"
+                       accept=".pdf,.jpg,.jpeg,.png"
+                       required>
+
+                <span class="form-hint">
+                    Formats acceptés : PDF, JPG, JPEG et PNG.
+                    Taille maximale de la requête : 32 Mo.
+                </span>
+            </div>
+
+            <button type="submit" class="submit-btn">
+                + Ajouter la justification
+            </button>
+
+        </form>
+
+        {% else %}
+
+        <div class="empty-state">
+            <div class="empty-icon">✓</div>
+            <h4>Aucune absence en attente</h4>
+            <p>Toutes les absences enregistrées ont déjà une justification.</p>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    <!-- HISTORY -->
+    <div class="justification-card">
+
+        <div class="card-heading">
+            <h3>Historique des absences</h3>
+            <p>Retrouvez les justificatifs et consultez leur statut.</p>
+        </div>
+
+        {% if absence_records %}
+
+        <div class="filters-row">
+
+            <input type="search"
+                   id="search-student"
+                   class="filter-control"
+                   placeholder="Rechercher un étudiant ou matricule...">
+
+            <select id="filter-module" class="filter-control">
+                <option value="">Tous les modules</option>
+
+                {% for module in modules %}
+                <option value="{{ module.id }}">{{ module.name }}</option>
+                {% endfor %}
+            </select>
+
+            <select id="filter-status" class="filter-control">
+                <option value="">Tous les statuts</option>
+                <option value="justified">Justifiées</option>
+                <option value="pending">En attente</option>
+            </select>
+
+        </div>
+
+        <div class="table-wrapper">
+
+            <table class="justification-table">
+
+                <thead>
+                    <tr>
+                        <th>Étudiant</th>
+                        <th>Module / Groupe</th>
+                        <th>Date</th>
+                        <th>Séance</th>
+                        <th>Motif</th>
+                        <th>Statut</th>
+                        <th>Document</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for record in absence_records %}
+
+                    {% set student = record.enrollment.student %}
+                    {% set module = record.session.module %}
+                    {% set justification = record.justification %}
+
+                    <tr class="justification-row"
+                        data-student="{{ (student.first_name ~ ' ' ~ student.last_name ~ ' ' ~ student.matricule)|lower }}"
+                        data-module="{{ module.id }}"
+                        data-status="{{ 'justified' if justification else 'pending' }}">
+
+                        <td>
+                            <span class="student-name">
+                                {{ student.first_name }} {{ student.last_name }}
+                            </span>
+
+                            <span class="student-matricule">
+                                {{ student.matricule }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <strong>{{ module.name }}</strong>
+                            <span class="student-matricule">
+                                {{ record.session.group_name or record.enrollment.group_name or '—' }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ record.session.session_date.strftime('%d/%m/%Y') }}
+                        </td>
+
+                        <td>
+                            {{ record.session.session_type }}
+                        </td>
+
+                        <td>
+                            {% if justification %}
+                                {{ justification.reason }}
+                            {% else %}
+                                <span class="no-document">Non renseigné</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if justification %}
+                                <span class="status-badge status-done">
+                                    ✓ Justifiée
+                                </span>
+                            {% else %}
+                                <span class="status-badge status-pending">
+                                    ◷ En attente
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if justification %}
+                                <a href="{{ url_for('view_justification', justification_id=justification.id) }}"
+                                   class="document-link"
+                                   target="_blank">
+                                    ↗ Consulter
+                                </a>
+                            {% else %}
+                                <span class="no-document">Aucun document</span>
+                            {% endif %}
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div id="no-filter-results" class="empty-state" style="display:none;">
+            <div class="empty-icon">⌕</div>
+            <h4>Aucun résultat trouvé</h4>
+            <p>Essayez de modifier vos critères de recherche.</p>
+        </div>
+
+        {% else %}
+
+        <div class="empty-state">
+            <div class="empty-icon">▤</div>
+            <h4>Aucune absence enregistrée</h4>
+            <p>Les absences apparaîtront ici après l'enregistrement des présences.</p>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const searchInput = document.getElementById("search-student");
+    const moduleFilter = document.getElementById("filter-module");
+    const statusFilter = document.getElementById("filter-status");
+
+    const rows = document.querySelectorAll(".justification-row");
+    const emptyMessage = document.getElementById("no-filter-results");
+
+    if (!searchInput || !moduleFilter || !statusFilter) {
+        return;
+    }
+
+    function filterJustifications() {
+
+        const searchValue = searchInput.value.trim().toLowerCase();
+        const selectedModule = moduleFilter.value;
+        const selectedStatus = statusFilter.value;
+
+        let visibleCount = 0;
+
+        rows.forEach(function (row) {
+
+            const student = row.dataset.student;
+            const module = row.dataset.module;
+            const status = row.dataset.status;
+
+            const matchesSearch = student.includes(searchValue);
+            const matchesModule = !selectedModule || module === selectedModule;
+            const matchesStatus = !selectedStatus || status === selectedStatus;
+
+            const visible = matchesSearch && matchesModule && matchesStatus;
+
+            row.style.display = visible ? "" : "none";
+
+            if (visible) {
+                visibleCount++;
+            }
+
+        });
+
+        if (emptyMessage) {
+            emptyMessage.style.display =
+                visibleCount === 0 ? "block" : "none";
+        }
+    }
+
+    searchInput.addEventListener("input", filterJustifications);
+    moduleFilter.addEventListener("change", filterJustifications);
+    statusFilter.addEventListener("change", filterJustifications);
+
+});
+</script>
+{% endblock %}

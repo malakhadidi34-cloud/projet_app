@@ -1,0 +1,610 @@
+
+{% extends "base.html" %}
+
+{% block title %}Reconnaissance des présences | ClasseNote{% endblock %}
+{% block page_name %}Reconnaissance des présences{% endblock %}
+
+{% block extra_css %}
+<style>
+.scan-page {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.scan-intro h1 {
+    color: var(--text);
+    font-size: 24px;
+    margin-bottom: 7px;
+}
+
+.scan-intro p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.scan-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 24px;
+}
+
+.scan-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.scan-icon {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    background: rgba(37,99,235,.10);
+    color: #3b82f6;
+    font-size: 20px;
+}
+
+.scan-heading h2,
+.results-header h2 {
+    color: var(--text);
+    font-size: 16px;
+    margin-bottom: 4px;
+}
+
+.scan-heading p {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.scan-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 18px;
+}
+
+.scan-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.scan-field label {
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.scan-field input,
+.scan-field select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 13px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+}
+
+.scan-field input:focus,
+.scan-field select:focus {
+    border-color: #3b82f6;
+    outline: none;
+}
+
+.upload-area {
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    padding: 30px 18px;
+    text-align: center;
+    background: var(--surface);
+    margin-top: 18px;
+}
+
+.upload-icon {
+    font-size: 32px;
+    margin-bottom: 10px;
+}
+
+.upload-area p {
+    color: var(--muted);
+    font-size: 12px;
+    margin: 7px 0 15px;
+}
+
+.upload-area input {
+    max-width: 100%;
+    color: var(--text);
+}
+
+.scan-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 17px;
+    border: none;
+    border-radius: 9px;
+    background: #2563eb;
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: .2s;
+}
+
+.scan-btn:hover {
+    background: #1d4ed8;
+}
+
+.scan-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 20px;
+}
+
+.scan-note {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 12px;
+}
+
+.results-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.count-badge {
+    background: rgba(37,99,235,.10);
+    color: #3b82f6;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.detected-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.detected-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface);
+}
+
+.detected-text {
+    color: var(--text);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.detected-confidence {
+    color: var(--muted);
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.scan-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.scan-table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: collapse;
+}
+
+.scan-table th {
+    background: var(--surface);
+    color: var(--muted);
+    padding: 13px;
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+}
+
+.scan-table td {
+    padding: 13px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    font-size: 13px;
+}
+
+.scan-status {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+
+.scan-status label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 9px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.scan-status input {
+    accent-color: #2563eb;
+}
+
+.empty-state {
+    padding: 22px;
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+}
+
+.empty-state h3 {
+    color: var(--text);
+    font-size: 14px;
+    margin-bottom: 7px;
+}
+
+.empty-state p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+@media(max-width:650px) {
+    .scan-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .scan-card {
+        padding: 18px;
+    }
+
+    .scan-actions .scan-btn {
+        width: 100%;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="scan-page">
+
+    <div class="scan-intro">
+        <h1>Reconnaissance des présences</h1>
+        <p>
+            Importez une photo de votre feuille d'appel
+            pour faciliter la saisie des présences.
+        </p>
+    </div>
+
+    {% if not scan_token %}
+
+    <!-- UPLOAD FORM -->
+    <div class="scan-card">
+
+        <div class="scan-heading">
+            <div class="scan-icon">▧</div>
+            <div>
+                <h2>Importer une feuille de présence</h2>
+                <p>Renseignez les informations de la séance et ajoutez vos photos.</p>
+            </div>
+        </div>
+
+        <form method="POST"
+              action="{{ url_for('attendance_scan') }}"
+              enctype="multipart/form-data">
+
+            <div class="scan-grid">
+
+                <div class="scan-field">
+                    <label for="module_id">Module</label>
+
+                    <select name="module_id" id="module_id" required>
+                        <option value="">Choisir un module</option>
+
+                        {% for module in modules %}
+                        <option value="{{ module.id }}"
+                            {% if selected_module_id == module.id %}selected{% endif %}>
+                            {{ module.name }} ({{ module.code }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="scan-field">
+                    <label for="group_name">Groupe</label>
+
+                    <select name="group_name" id="group_name" required
+                        {% if not selected_module %}disabled{% endif %}>
+
+                        <option value="">Choisir un groupe</option>
+
+                        {% for group in groups %}
+                        <option value="{{ group }}"
+                            {% if selected_group == group %}selected{% endif %}>
+                            {{ group }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="scan-field">
+                    <label for="session_date">Date de la séance</label>
+
+                    <input type="date"
+                           id="session_date"
+                           name="session_date"
+                           value="{{ session_date }}"
+                           required>
+                </div>
+
+                <div class="scan-field">
+                    <label for="session_type">Type de séance</label>
+
+                    <select name="session_type" id="session_type" required>
+                        <option value="">Choisir le type</option>
+                        <option value="Cours">Cours</option>
+                        <option value="TD">TD</option>
+                        <option value="TP">TP</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="upload-area">
+                <div class="upload-icon">📷</div>
+
+                <strong style="color:var(--text);">
+                    Photos de la feuille d'appel
+                </strong>
+
+                <p>
+                    Formats acceptés : JPG, JPEG et PNG.
+                    Vous pouvez sélectionner plusieurs photos.
+                    Taille maximale : 32 Mo au total.
+                </p>
+
+                <input
+                    type="file"
+                    name="images"
+                    accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                    multiple
+                    required
+                >
+            </div>
+
+            <p class="scan-note">
+                Vérifiez que les photos sont nettes et bien éclairées.
+                Les résultats OCR devront être vérifiés avant l'enregistrement.
+            </p>
+
+            <div class="scan-actions">
+                <button type="submit" class="scan-btn">
+                    Analyser les photos
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+    {% else %}
+
+    <!-- OCR RESULTS -->
+    <div class="scan-card">
+
+        <div class="results-header">
+            <div>
+                <h2>Texte détecté dans les photos</h2>
+                <p class="scan-note">
+                    Résultats de la reconnaissance automatique.
+                </p>
+            </div>
+
+            <span class="count-badge">
+                {{ recognized_lines|length }} élément(s) détecté(s)
+            </span>
+        </div>
+
+        {% if recognized_lines %}
+
+            <div class="detected-list">
+
+                {% for line in recognized_lines %}
+
+                <div class="detected-item">
+
+                    <span class="detected-text">
+                        {{ line.text }}
+                    </span>
+
+                    {% if line.uncertain %}<span class="detected-confidence">À vérifier</span>{% endif %}
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                <h3>Aucun texte détecté</h3>
+                <p>
+                    Les photos ont été envoyées, mais aucune écriture
+                    n'a été reconnue. Essayez avec des photos plus nettes
+                    et mieux éclairées.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- ATTENDANCE VERIFICATION -->
+    <div class="scan-card">
+
+        <div class="results-header">
+            <div>
+                <h2>Vérification des présences</h2>
+                <p class="scan-note">
+                    Vérifiez les statuts avant de confirmer la séance.
+                </p>
+            </div>
+
+            <span class="count-badge">
+                {{ enrollments|length }} étudiant(s)
+            </span>
+        </div>
+
+        <form method="POST"
+              action="{{ url_for('attendance_scan_confirm') }}">
+
+            <input type="hidden" name="scan_token" value="{{ scan_token }}">
+
+            <input type="hidden"
+                   name="module_id"
+                   value="{{ selected_module.id }}">
+
+            <input type="hidden"
+                   name="group_name"
+                   value="{{ selected_group }}">
+
+            <input type="hidden"
+                   name="session_date"
+                   value="{{ session_date }}">
+
+            <input type="hidden"
+                   name="session_type"
+                   value="{{ session_type }}">
+
+            <div class="scan-table-wrap">
+
+                <table class="scan-table">
+
+                    <thead>
+                        <tr>
+                            <th>Matricule</th>
+                            <th>Nom</th>
+                            <th>Prénom</th>
+                            <th>Présence</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for enrollment in enrollments %}
+
+                        <tr>
+
+                            <td>{{ enrollment.student.matricule }}</td>
+
+                            <td>{{ enrollment.student.last_name }}</td>
+
+                            <td>{{ enrollment.student.first_name }}</td>
+
+                            <td>
+
+                                <div class="scan-status">
+
+                                    <label>
+                                        <input type="radio"
+                                               name="attendance_{{ enrollment.id }}"
+                                               value="present"
+                                               {% if enrollment.id in matched_enrollment_ids %}checked{% endif %}
+                                               required>
+                                        Présent
+                                    </label>
+
+                                    <label>
+                                        <input type="radio"
+                                               name="attendance_{{ enrollment.id }}"
+                                               value="absent"
+                                               {% if enrollment.id not in matched_enrollment_ids %}checked{% endif %}
+                                               required>
+                                        Absent
+                                    </label>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <p class="scan-note">
+                L'OCR est une aide à la lecture.
+                Vérifiez chaque étudiant et corrigez les statuts si nécessaire.
+            </p>
+
+            <div class="scan-actions">
+                <button type="submit" class="scan-btn">
+                    Confirmer et enregistrer la séance
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+    {% endif %}
+
+</div>
+{% endblock %}
+
+
+{% block scripts %}
+<script>
+const moduleSelect = document.getElementById('module_id');
+const groupSelect = document.getElementById('group_name');
+
+if (moduleSelect && groupSelect) {
+
+    moduleSelect.addEventListener('change', function () {
+
+        const moduleId = this.value;
+
+        if (!moduleId) {
+            groupSelect.innerHTML =
+                '<option value="">Choisir un groupe</option>';
+
+            groupSelect.disabled = true;
+            return;
+        }
+
+        window.location.href =
+            "{{ url_for('attendance_scan') }}" +
+            "?module_id=" + encodeURIComponent(moduleId);
+
+    });
+
+}
+</script>
+{% endblock %}

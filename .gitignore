@@ -1,0 +1,40 @@
+﻿# Secrets and environment variables
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Private database and uploads
+instance/
+*.db
+*.sqlite
+*.sqlite3
+
+# Backups and temporary files
+backup*/
+*.backup*
+*.before-*
+app - Copie.py
+app_backup*
+attendance_scan.backup.html
+body.json
+
+# IDE and system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Backup files
+*.bak
+*.bak2

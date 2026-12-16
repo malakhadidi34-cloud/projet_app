@@ -1,0 +1,776 @@
+
+{% extends "base.html" %}
+
+{% block title %}Tableau de bord | ClasseNote{% endblock %}
+{% block page_name %}Tableau de bord{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dash-page {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+
+    /* Welcome banner */
+    .dash-hero {
+        position: relative;
+        overflow: hidden;
+        padding: 30px 32px;
+        border-radius: 17px;
+        background: linear-gradient(115deg, #142849, #1d4d91 75%, #2868c5);
+        color: white;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .dash-hero::before,
+    .dash-hero::after {
+        content: "";
+        position: absolute;
+        border: 1px solid rgba(255,255,255,.10);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .dash-hero::before {
+        width: 260px;
+        height: 260px;
+        right: 90px;
+        top: -150px;
+    }
+
+    .dash-hero::after {
+        width: 340px;
+        height: 340px;
+        right: -90px;
+        bottom: -260px;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .hero-tag {
+        display: inline-block;
+        color: #c5d9ff;
+        background: rgba(255,255,255,.10);
+        border: 1px solid rgba(255,255,255,.13);
+        padding: 6px 11px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: .8px;
+        margin-bottom: 13px;
+    }
+
+    .hero-content h1 {
+        font-size: 25px;
+        font-weight: 750;
+        letter-spacing: -.7px;
+        margin-bottom: 8px;
+    }
+
+    .hero-content p {
+        color: #c5d5ec;
+        font-size: 13px;
+    }
+
+    .hero-btn {
+        position: relative;
+        z-index: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        padding: 12px 17px;
+        border-radius: 9px;
+        background: white;
+        color: #1d4d91;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+        transition: .2s;
+    }
+
+    .hero-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 7px 18px rgba(0,0,0,.15);
+    }
+
+    /* Section headings */
+    .dash-section-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 15px;
+    }
+
+    .dash-section-heading h2 {
+        color: var(--text);
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .dash-section-heading p {
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 4px;
+    }
+
+    /* Statistics */
+    .dash-stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 15px;
+    }
+
+    .dash-stat {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 19px;
+        transition: .2s;
+        min-width: 0;
+    }
+
+    .dash-stat:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 22px rgba(15,35,70,.06);
+    }
+
+    .stat-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 18px;
+    }
+
+    .stat-label {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .stat-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 11px;
+        display: grid;
+        place-items: center;
+        font-size: 17px;
+    }
+
+    .icon-blue {
+        background: #eaf2ff;
+        color: #2868d7;
+    }
+
+    .icon-purple {
+        background: #f1edff;
+        color: #7955d9;
+    }
+
+    .icon-orange {
+        background: #fff3e5;
+        color: #df8b2b;
+    }
+
+    .icon-green {
+        background: #e8f8ef;
+        color: #21965a;
+    }
+
+    .stat-value {
+        color: var(--text);
+        font-size: 29px;
+        font-weight: 800;
+        letter-spacing: -.8px;
+    }
+
+    .stat-description {
+        color: var(--muted);
+        font-size: 11px;
+        margin-top: 5px;
+    }
+
+    /* Main layout */
+    .dash-main-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+        gap: 17px;
+        align-items: stretch;
+    }
+
+    .dash-panel {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 15px;
+        padding: 22px;
+        min-width: 0;
+    }
+
+    /* Attendance overview */
+    .attendance-content {
+        display: flex;
+        align-items: center;
+        justify-content: space-evenly;
+        gap: 25px;
+        min-height: 195px;
+        flex-wrap: wrap;
+    }
+
+    .attendance-ring {
+        --attendance-rate: 0%;
+        width: 155px;
+        height: 155px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        position: relative;
+        flex-shrink: 0;
+        background: conic-gradient(
+            #2868d7 var(--attendance-rate),
+            var(--border) var(--attendance-rate) 100%
+        );
+    }
+
+    .attendance-ring::before {
+        content: "";
+        position: absolute;
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: var(--card);
+    }
+
+    .ring-center {
+        position: relative;
+        text-align: center;
+        z-index: 1;
+    }
+
+    .ring-center strong {
+        display: block;
+        color: var(--text);
+        font-size: 27px;
+        font-weight: 800;
+    }
+
+    .ring-center span {
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    .attendance-legend {
+        display: flex;
+        flex-direction: column;
+        gap: 17px;
+        min-width: 145px;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .legend-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+
+    .legend-item strong {
+        color: var(--text);
+        margin-left: auto;
+        padding-left: 12px;
+        font-size: 13px;
+    }
+
+    /* Quick actions */
+    .quick-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+    }
+
+    .quick-action {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 13px;
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        text-decoration: none;
+        transition: .2s;
+    }
+
+    .quick-action:hover {
+        border-color: #60a5fa;
+        background: var(--surface);
+        transform: translateX(3px);
+    }
+
+    .quick-icon {
+        width: 40px;
+        height: 40px;
+        display: grid;
+        place-items: center;
+        border-radius: 10px;
+        background: var(--surface);
+        font-size: 17px;
+        flex-shrink: 0;
+    }
+
+    .quick-action strong {
+        display: block;
+        color: var(--text);
+        font-size: 12px;
+        margin-bottom: 4px;
+    }
+
+    .quick-action small {
+        display: block;
+        color: var(--muted);
+        font-size: 10px;
+    }
+
+    .quick-arrow {
+        margin-left: auto;
+        color: var(--muted);
+        font-size: 16px;
+    }
+
+    /* Recent sessions */
+    .dash-link {
+        color: #3b82f6;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .dash-link:hover {
+        text-decoration: underline;
+    }
+
+    .table-wrapper {
+        overflow-x: auto;
+    }
+
+    .dash-table {
+        width: 100%;
+        min-width: 530px;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    .dash-table th {
+        padding: 13px 12px;
+        color: var(--muted);
+        background: var(--surface);
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+    }
+
+    .dash-table td {
+        padding: 15px 12px;
+        color: var(--text);
+        font-size: 12px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .dash-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .module-name {
+        font-weight: 700;
+    }
+
+    .module-code {
+        display: block;
+        color: var(--muted);
+        font-size: 10px;
+        margin-top: 4px;
+    }
+
+    .session-badge {
+        display: inline-block;
+        padding: 5px 9px;
+        border-radius: 20px;
+        background: var(--surface);
+        color: var(--text);
+        font-size: 10px;
+        font-weight: 700;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 32px 15px;
+        color: var(--muted);
+    }
+
+    .empty-icon {
+        font-size: 30px;
+        margin-bottom: 12px;
+    }
+
+    .empty-state h3 {
+        color: var(--text);
+        font-size: 14px;
+        margin-bottom: 7px;
+    }
+
+    .empty-state p {
+        font-size: 12px;
+        margin-bottom: 12px;
+    }
+
+    @media(max-width: 1100px) {
+        .dash-stats {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media(max-width: 850px) {
+        .dash-main-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media(max-width: 520px) {
+        .dash-hero {
+            padding: 23px 20px;
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .hero-content h1 {
+            font-size: 21px;
+        }
+
+        .dash-stats {
+            gap: 10px;
+        }
+
+        .dash-stat {
+            padding: 14px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+        }
+
+        .stat-icon {
+            width: 34px;
+            height: 34px;
+        }
+
+        .dash-panel {
+            padding: 16px;
+        }
+
+        .attendance-content {
+            gap: 20px;
+        }
+
+        .dash-section-heading h2 {
+            font-size: 14px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="dash-page">
+
+    <!-- Welcome banner -->
+    <section class="dash-hero">
+        <div class="hero-content">
+            <span class="hero-tag">ESPACE ENSEIGNANT</span>
+
+            <h1>Bonjour, {{ teacher.name }} 👋</h1>
+
+            <p>
+                Bienvenue sur votre espace pédagogique.
+                Voici le résumé de votre activité.
+            </p>
+        </div>
+
+        <a href="{{ url_for('attendance') }}" class="hero-btn">
+            ＋ Nouvelle séance
+        </a>
+    </section>
+
+
+    <!-- Statistics -->
+    <section>
+        <div class="dash-section-heading">
+            <div>
+                <h2>Vue d'ensemble</h2>
+                <p>Les indicateurs de votre espace pédagogique</p>
+            </div>
+        </div>
+
+        <div class="dash-stats">
+
+            <div class="dash-stat">
+                <div class="stat-top">
+                    <span class="stat-label">Étudiants</span>
+                    <div class="stat-icon icon-blue">♙</div>
+                </div>
+
+                <div class="stat-value">{{ students_count }}</div>
+                <div class="stat-description">Étudiants inscrits</div>
+            </div>
+
+
+            <div class="dash-stat">
+                <div class="stat-top">
+                    <span class="stat-label">Modules</span>
+                    <div class="stat-icon icon-purple">▤</div>
+                </div>
+
+                <div class="stat-value">{{ modules_count }}</div>
+                <div class="stat-description">Modules enseignés</div>
+            </div>
+
+
+            <div class="dash-stat">
+                <div class="stat-top">
+                    <span class="stat-label">Séances</span>
+                    <div class="stat-icon icon-orange">▦</div>
+                </div>
+
+                <div class="stat-value">{{ sessions_count }}</div>
+                <div class="stat-description">Séances enregistrées</div>
+            </div>
+
+
+            <div class="dash-stat">
+                <div class="stat-top">
+                    <span class="stat-label">Présence</span>
+                    <div class="stat-icon icon-green">✓</div>
+                </div>
+
+                <div class="stat-value">{{ attendance_rate }}%</div>
+                <div class="stat-description">Taux de présence global</div>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- Main dashboard -->
+    <section class="dash-main-grid">
+
+        <!-- Attendance overview -->
+        <div class="dash-panel">
+
+            <div class="dash-section-heading">
+                <div>
+                    <h2>Statistiques des présences</h2>
+                    <p>Résumé de toutes vos feuilles de présence</p>
+                </div>
+
+                <a href="{{ url_for('attendance') }}" class="dash-link">
+                    Consulter →
+                </a>
+            </div>
+
+
+            <div class="attendance-content">
+
+                <div
+                    class="attendance-ring"
+                    style="--attendance-rate: {{ attendance_rate }}%;"
+                >
+                    <div class="ring-center">
+                        <strong>{{ attendance_rate }}%</strong>
+                        <span>Présence</span>
+                    </div>
+                </div>
+
+
+                <div class="attendance-legend">
+
+                    <div class="legend-item">
+                        <span class="legend-dot" style="background:#2868d7"></span>
+                        Présents
+                        <strong>{{ present_records }}</strong>
+                    </div>
+
+                    <div class="legend-item">
+                        <span class="legend-dot" style="background:#94a3b8"></span>
+                        Absents
+                        <strong>{{ absent_records }}</strong>
+                    </div>
+
+                    <div class="legend-item">
+                        <span class="legend-dot" style="background:var(--border)"></span>
+                        Total
+                        <strong>{{ total_records }}</strong>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- Quick actions -->
+        <div class="dash-panel">
+
+            <div class="dash-section-heading">
+                <div>
+                    <h2>Accès rapide</h2>
+                    <p>Les fonctionnalités principales</p>
+                </div>
+            </div>
+
+
+            <div class="quick-actions">
+
+                <a href="{{ url_for('modules') }}" class="quick-action">
+                    <div class="quick-icon">▤</div>
+
+                    <div>
+                        <strong>Gestion des modules</strong>
+                        <small>Ajouter et consulter vos modules</small>
+                    </div>
+
+                    <span class="quick-arrow">›</span>
+                </a>
+
+
+                <a href="{{ url_for('students') }}" class="quick-action">
+                    <div class="quick-icon">♙</div>
+
+                    <div>
+                        <strong>Gestion des étudiants</strong>
+                        <small>Inscrire et modifier les étudiants</small>
+                    </div>
+
+                    <span class="quick-arrow">›</span>
+                </a>
+
+
+                <a href="{{ url_for('attendance') }}" class="quick-action">
+                    <div class="quick-icon">▦</div>
+
+                    <div>
+                        <strong>Gestion des présences</strong>
+                        <small>Créer et suivre les séances</small>
+                    </div>
+
+                    <span class="quick-arrow">›</span>
+                </a>
+
+            </div>
+        </div>
+
+    </section>
+
+
+    <!-- Recent sessions -->
+    <section class="dash-panel">
+
+        <div class="dash-section-heading">
+            <div>
+                <h2>Dernières séances</h2>
+                <p>Les cinq séances les plus récemment enregistrées</p>
+            </div>
+
+            <a href="{{ url_for('attendance') }}" class="dash-link">
+                Voir tout →
+            </a>
+        </div>
+
+
+        {% if recent_sessions %}
+
+            <div class="table-wrapper">
+                <table class="dash-table">
+
+                    <thead>
+                        <tr>
+                            <th>Module</th>
+                            <th>Date</th>
+                            <th>Type</th>
+                            <th>Groupe</th>
+                            <th>Étudiants</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for session in recent_sessions %}
+
+                            <tr>
+                                <td>
+                                    <span class="module-name">
+                                        {{ session.module.name }}
+                                    </span>
+
+                                    <span class="module-code">
+                                        {{ session.module.code }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {{ session.session_date.strftime('%d/%m/%Y') }}
+                                </td>
+
+                                <td>
+                                    <span class="session-badge">
+                                        {{ session.session_type }}
+                                    </span>
+                                </td>
+
+                                <td>{{ session.group_name }}</td>
+
+                                <td>{{ session.records|length }}</td>
+                            </tr>
+
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                <div class="empty-icon">▦</div>
+
+                <h3>Aucune séance pour le moment</h3>
+
+                <p>
+                    Vos dernières feuilles de présence apparaîtront ici.
+                </p>
+
+                <a href="{{ url_for('attendance') }}" class="dash-link">
+                    Créer votre première séance →
+                </a>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+{% endblock %}

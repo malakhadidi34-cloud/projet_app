@@ -1,0 +1,279 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}ClasseNote{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    {% block extra_css %}{% endblock %}
+
+    <meta name="theme-color" content="#1e3a8a">
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    <link rel="icon" href="{{ url_for('static', filename='icons/icon-192.png') }}" type="image/png">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
+
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-brand">
+            <div class="brand-logo">C</div>
+            <div class="brand-text">
+                <span class="brand-name">ClasseNote</span>
+                <span class="brand-subtitle">Academic Management</span>
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+            <span class="sidebar-label">MENU PRINCIPAL</span>
+
+            <nav class="sidebar-nav">
+
+                <a href="{{ url_for('dashboard') }}"
+                   class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                    <span class="nav-icon">▦</span>
+                    <span>Tableau de bord</span>
+                </a>
+
+                <a href="{{ url_for('modules') }}"
+                   class="nav-link {% if request.endpoint == 'modules' %}active{% endif %}">
+                    <span class="nav-icon">▤</span>
+                    <span>Modules</span>
+                </a>
+
+                <a href="{{ url_for('students') }}"
+                   class="nav-link {% if request.endpoint in ['students', 'edit_student', 'delete_student'] %}active{% endif %}">
+                    <span class="nav-icon">♙</span>
+                    <span>Étudiants</span>
+                </a>
+
+                <a href="{{ url_for('attendance') }}"
+                   class="nav-link {% if request.endpoint == 'attendance' %}active{% endif %}">
+                    <span class="nav-icon">✓</span>
+                    <span>Présences</span>
+                </a>
+
+                <!-- OCR ATTENDANCE -->
+                <a href="{{ url_for('attendance_scan') }}"
+                   class="nav-link {% if request.endpoint in ['attendance_scan', 'attendance_scan_confirm'] %}active{% endif %}">
+                    <span class="nav-icon">▧</span>
+                    <span>Reconnaissance des présences</span>
+                </a>
+
+                <a href="{{ url_for('grades') }}"
+                   class="nav-link {% if request.endpoint == 'grades' %}active{% endif %}">
+                    <span class="nav-icon">▧</span>
+                    <span>Gestion des notes</span>
+                </a>
+
+                <a href="{{ url_for('justifications') }}"
+                   class="nav-link {% if request.endpoint in ['justifications', 'view_justification'] %}active{% endif %}">
+                    <span class="nav-icon">▣</span>
+                    <span>Justifications</span>
+                </a>
+
+                <a href="{{ url_for('reports') }}"
+                   class="nav-link {% if request.endpoint in ['reports', 'student_report'] %}active{% endif %}">
+                    <span class="nav-icon">▤</span>
+                    <span>Rapports</span>
+                </a>
+
+            </nav>
+        </div>
+
+        <div class="sidebar-bottom">
+
+            <div class="sidebar-help">
+                <div class="help-icon">?</div>
+                <div>
+                    <strong>Besoin d'aide ?</strong>
+                    <span>Gérez votre classe facilement.</span>
+                </div>
+            </div>
+
+            <div class="sidebar-profile">
+                <div class="profile-avatar">
+                    {{ current_user.name[0]|upper }}
+                </div>
+
+                <div class="profile-info">
+                    <strong>{{ current_user.name }}</strong>
+                    <span>Enseignant</span>
+                </div>
+
+                <a href="{{ url_for('logout') }}"
+                   class="logout-link"
+                   title="Déconnexion">
+                    ↪
+                </a>
+            </div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div class="topbar-left">
+
+                <button class="mobile-menu-btn"
+                        id="mobile-menu-btn"
+                        type="button"
+                        aria-label="Ouvrir le menu">
+                    ☰
+                </button>
+
+                <div class="page-heading">
+                    <span class="breadcrumb">ClasseNote /</span>
+                    <h1>{% block page_name %}Tableau de bord{% endblock %}</h1>
+                </div>
+
+            </div>
+
+            <div class="topbar-actions">
+
+                <button class="theme-toggle"
+                        id="theme-toggle"
+                        type="button"
+                        title="Changer le thème"
+                        aria-label="Changer le thème">
+                    <span id="theme-icon">☾</span>
+                </button>
+
+                <div class="topbar-avatar">
+                    {{ current_user.name[0]|upper }}
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- PAGE CONTENT -->
+        <section class="page-content">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-container">
+                        {% for category, message in messages %}
+                            <div class="flash-message flash-{{ category }}">
+                                <span>{{ message }}</span>
+                                <button type="button"
+                                        class="flash-close"
+                                        onclick="this.parentElement.remove()">
+                                    ×
+                                </button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- MOBILE SIDEBAR OVERLAY -->
+<div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+
+<!-- JAVASCRIPT -->
+<script>
+
+    // LIGHT / DARK MODE
+
+    const themeToggle = document.getElementById("theme-toggle");
+    const themeIcon = document.getElementById("theme-icon");
+
+    function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+
+        if (themeIcon) {
+            themeIcon.textContent = theme === "dark" ? "☀" : "☾";
+        }
+
+        localStorage.setItem("classenote-theme", theme);
+    }
+
+    const savedTheme = localStorage.getItem("classenote-theme") || "light";
+    applyTheme(savedTheme);
+
+    if (themeToggle) {
+        themeToggle.addEventListener("click", function () {
+            const currentTheme =
+                document.documentElement.getAttribute("data-theme");
+
+            applyTheme(currentTheme === "dark" ? "light" : "dark");
+        });
+    }
+
+
+    // MOBILE SIDEBAR
+
+    const sidebar = document.getElementById("sidebar");
+    const menuButton = document.getElementById("mobile-menu-btn");
+    const overlay = document.getElementById("sidebar-overlay");
+
+    function openSidebar() {
+        sidebar.classList.add("sidebar-open");
+        overlay.classList.add("overlay-visible");
+    }
+
+    function closeSidebar() {
+        sidebar.classList.remove("sidebar-open");
+        overlay.classList.remove("overlay-visible");
+    }
+
+    if (menuButton) {
+        menuButton.addEventListener("click", openSidebar);
+    }
+
+    if (overlay) {
+        overlay.addEventListener("click", closeSidebar);
+    }
+
+    document.querySelectorAll(".sidebar-nav a").forEach(function (link) {
+        link.addEventListener("click", closeSidebar);
+    });
+
+</script>
+
+
+<script>
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+        navigator.serviceWorker.register("/service-worker.js")
+            .catch(function (error) {
+                console.error("ClasseNote service worker:", error);
+            });
+    });
+}
+</script>
+
+{% block scripts %}{% endblock %}
+
+</body>
+</html>

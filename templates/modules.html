@@ -1,0 +1,514 @@
+
+{% extends "base.html" %}
+
+{% block title %}Mes modules | ClasseNote{% endblock %}
+{% block page_name %}Gestion des modules{% endblock %}
+
+{% block extra_css %}
+<style>
+    .modules-page {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+
+    .modules-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .modules-heading h1 {
+        color: var(--text);
+        font-size: 26px;
+        font-weight: 750;
+        margin: 0 0 6px;
+    }
+
+    .modules-heading p {
+        color: var(--muted);
+        font-size: 14px;
+        margin: 0;
+    }
+
+    .modules-count {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px 15px;
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .modules-layout {
+        display: grid;
+        grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1.7fr);
+        gap: 22px;
+        align-items: start;
+    }
+
+    .module-panel {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 15px;
+        padding: 23px;
+    }
+
+    .module-panel h2 {
+        color: var(--text);
+        font-size: 17px;
+        margin: 0 0 7px;
+    }
+
+    .module-panel-description {
+        color: var(--muted);
+        font-size: 12px;
+        margin: 0 0 23px;
+    }
+
+    .module-form {
+        display: flex;
+        flex-direction: column;
+        gap: 17px;
+    }
+
+    .module-field {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .module-field label {
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .module-field input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px 13px;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        background: var(--surface);
+        color: var(--text);
+        font-size: 13px;
+        outline: none;
+        transition: .2s;
+    }
+
+    .module-field input:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, .12);
+    }
+
+    .module-field input::placeholder {
+        color: var(--muted);
+    }
+
+    .module-submit {
+        border: none;
+        border-radius: 9px;
+        padding: 12px 16px;
+        background: #2563eb;
+        color: white;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: .2s;
+        margin-top: 4px;
+    }
+
+    .module-submit:hover {
+        background: #1d4ed8;
+        transform: translateY(-1px);
+    }
+
+    .modules-list-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 19px;
+    }
+
+    .modules-list-header h2 {
+        margin: 0;
+    }
+
+    .modules-search {
+        max-width: 210px;
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        background: var(--surface);
+        color: var(--text);
+        outline: none;
+        font-size: 12px;
+    }
+
+    .modules-search:focus {
+        border-color: #3b82f6;
+    }
+
+    .module-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .module-card {
+        border: 1px solid var(--border);
+        background: var(--surface);
+        border-radius: 12px;
+        padding: 17px;
+        transition: .2s;
+        min-width: 0;
+    }
+
+    .module-card:hover {
+        border-color: #60a5fa;
+        transform: translateY(-2px);
+    }
+
+    .module-card-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 17px;
+    }
+
+    .module-icon {
+        width: 39px;
+        height: 39px;
+        display: grid;
+        place-items: center;
+        border-radius: 10px;
+        background: rgba(37, 99, 235, .10);
+        color: #3b82f6;
+        font-size: 18px;
+    }
+
+    .module-code {
+        background: var(--card);
+        border: 1px solid var(--border);
+        color: var(--muted);
+        padding: 5px 8px;
+        border-radius: 7px;
+        font-size: 10px;
+        font-weight: 600;
+    }
+
+    .module-card h3 {
+        color: var(--text);
+        font-size: 15px;
+        margin: 0 0 9px;
+        overflow-wrap: anywhere;
+    }
+
+    .module-semester {
+        color: var(--muted);
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .module-edit-btn {
+        display: block;
+        margin-top: 14px;
+        padding: 9px 12px;
+        border: 1px solid #3b82f6;
+        border-radius: 8px;
+        background: rgba(59, 130, 246, .08);
+        color: #3b82f6;
+        text-align: center;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 650;
+        transition: .2s;
+    }
+
+    .module-edit-btn:hover {
+        background: #2563eb;
+        color: white;
+    }
+    .module-delete-form {
+        margin-top: 18px;
+    }
+
+    .module-delete-btn {
+        width: 100%;
+        padding: 9px 12px;
+        border: 1px solid #ef4444;
+        border-radius: 8px;
+        background: rgba(239, 68, 68, .08);
+        color: #ef4444;
+        font-size: 12px;
+        font-weight: 650;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+    .module-delete-btn:hover {
+        background: #dc2626;
+        color: white;
+    }
+    .module-empty {
+        text-align: center;
+        padding: 40px 15px;
+        border: 1px dashed var(--border);
+        border-radius: 12px;
+    }
+
+    .module-empty-icon {
+        font-size: 32px;
+        margin-bottom: 12px;
+    }
+
+    .module-empty h3 {
+        color: var(--text);
+        font-size: 15px;
+        margin: 0 0 7px;
+    }
+
+    .module-empty p {
+        color: var(--muted);
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .module-no-results {
+        display: none;
+        text-align: center;
+        color: var(--muted);
+        padding: 25px;
+        font-size: 13px;
+    }
+
+    @media (max-width: 900px) {
+        .modules-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 520px) {
+        .module-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .module-panel {
+            padding: 17px;
+        }
+
+        .modules-heading h1 {
+            font-size: 22px;
+        }
+
+        .modules-search {
+            max-width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="modules-page">
+
+    <!-- Page heading -->
+    <div class="modules-heading">
+        <div>
+            <h1>Gestion des modules</h1>
+            <p>Organisez et gérez les modules que vous enseignez.</p>
+        </div>
+
+        <div class="modules-count">
+            {{ modules|length }} module(s)
+        </div>
+    </div>
+
+
+    <div class="modules-layout">
+
+        <!-- Add module form -->
+        <section class="module-panel">
+
+            <h2>Ajouter un module</h2>
+            <p class="module-panel-description">
+                Remplissez les informations du nouveau module.
+            </p>
+
+            <form method="POST" class="module-form">
+
+                <div class="module-field">
+                    <label for="name">Nom du module</label>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        placeholder="Ex : Mathématiques"
+                        required
+                    >
+                </div>
+
+                <div class="module-field">
+                    <label for="code">Code du module</label>
+                    <input
+                        type="text"
+                        id="code"
+                        name="code"
+                        placeholder="Ex : MATH101"
+                        required
+                    >
+                </div>
+
+                <div class="module-field">
+                    <label for="semester">Semestre</label>
+                    <input
+                        type="text"
+                        id="semester"
+                        name="semester"
+                        placeholder="Ex : S1 ou S2"
+                    >
+                </div>
+
+                <button type="submit" class="module-submit">
+                    + Ajouter le module
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <!-- Modules list -->
+        <section class="module-panel">
+
+            <div class="modules-list-header">
+                <div>
+                    <h2>Mes modules</h2>
+                    <p class="module-panel-description" style="margin:6px 0 0;">
+                        Retrouvez tous vos modules ici.
+                    </p>
+                </div>
+
+                {% if modules %}
+                <input
+                    type="search"
+                    id="moduleSearch"
+                    class="modules-search"
+                    placeholder="Rechercher un module..."
+                    aria-label="Rechercher un module"
+                >
+                {% endif %}
+            </div>
+
+
+            {% if modules %}
+
+                <div class="module-grid" id="moduleGrid">
+
+                    {% for module in modules %}
+
+                    <article class="module-card">
+
+                        <div class="module-card-top">
+                            <div class="module-icon">📚</div>
+
+                            <span class="module-code">
+                                {{ module.code }}
+                            </span>
+                        </div>
+
+                        <h3>{{ module.name }}</h3>
+
+                        <p class="module-semester">
+                            Semestre :
+                            {{ module.semester or 'Non défini' }}
+                        </p>
+
+                        <a href="{{ url_for('edit_module', module_id=module.id) }}" class="module-edit-btn">Modifier</a>
+
+
+                        <form method="POST" action="{{ url_for('delete_module', module_id=module.id) }}" class="module-delete-form" data-module-name="{{ module.name }}">
+                            <button type="submit" class="module-delete-btn">Supprimer</button>
+                        </form>
+
+                    </article>
+
+                    {% endfor %}
+
+                </div>
+
+                <div class="module-no-results" id="moduleNoResults">
+                    Aucun module ne correspond à votre recherche.
+                </div>
+
+            {% else %}
+
+                <div class="module-empty">
+                    <div class="module-empty-icon">📚</div>
+                    <h3>Aucun module pour le moment</h3>
+                    <p>Ajoutez votre premier module avec le formulaire.</p>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+<script>
+    const moduleSearch = document.getElementById('moduleSearch');
+
+    if (moduleSearch) {
+        moduleSearch.addEventListener('input', function () {
+            const searchValue = this.value.toLowerCase().trim();
+            const cards = document.querySelectorAll('.module-card');
+            const noResults = document.getElementById('moduleNoResults');
+
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+                const matches = card.textContent
+                    .toLowerCase()
+                    .includes(searchValue);
+
+                card.style.display = matches ? '' : 'none';
+
+                if (matches) visibleCount++;
+            });
+
+            noResults.style.display =
+                visibleCount === 0 ? 'block' : 'none';
+        });
+    }
+    document.querySelectorAll('.module-delete-form').forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+            const moduleName = form.dataset.moduleName || 'ce module';
+
+            const confirmed = window.confirm(
+                'Supprimer le module "' + moduleName + '" ?\n\n' +
+                'Ses inscriptions, notes, séances, présences et justificatifs associés seront supprimés.\n\n' +
+                'Les profils des étudiants seront conservés.\n\n' +
+                'Cette action est définitive.'
+            );
+
+            if (!confirmed) {
+                event.preventDefault();
+            }
+        });
+    });
+</script>
+{% endblock %}

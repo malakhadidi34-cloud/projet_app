@@ -1,0 +1,550 @@
+
+{% extends "base.html" %}
+
+{% block title %}Gestion des présences | ClasseNote{% endblock %}
+{% block page_name %}Gestion des présences{% endblock %}
+
+{% block extra_css %}
+<style>
+    .attendance-page {
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+    }
+
+    .attendance-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .attendance-heading h1 {
+        color: var(--text);
+        font-size: 24px;
+        margin-bottom: 6px;
+    }
+
+    .attendance-heading p {
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    .attendance-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 15px;
+        padding: 24px;
+    }
+
+    .section-heading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 22px;
+    }
+
+    .section-icon {
+        width: 42px;
+        height: 42px;
+        display: grid;
+        place-items: center;
+        border-radius: 11px;
+        background: rgba(37,99,235,.10);
+        color: #3b82f6;
+        font-size: 19px;
+    }
+
+    .section-heading h2 {
+        color: var(--text);
+        font-size: 16px;
+        margin-bottom: 4px;
+    }
+
+    .section-heading p {
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .attendance-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .attendance-field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .attendance-field label {
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .attendance-field input,
+    .attendance-field select {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px 13px;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        background: var(--surface);
+        color: var(--text);
+        font-size: 13px;
+        outline: none;
+    }
+
+    .attendance-field input:focus,
+    .attendance-field select:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59,130,246,.12);
+    }
+
+    .filter-actions {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 18px;
+    }
+
+    .attendance-btn {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 17px;
+        border: none;
+        border-radius: 9px;
+        background: #2563eb;
+        color: white;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        transition: .2s;
+    }
+
+    .attendance-btn:hover {
+        background: #1d4ed8;
+        transform: translateY(-1px);
+    }
+
+    .attendance-btn:disabled {
+        opacity: .5;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .students-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+    }
+
+    .students-header h2 {
+        color: var(--text);
+        font-size: 17px;
+    }
+
+    .student-count {
+        padding: 6px 11px;
+        border-radius: 20px;
+        background: rgba(37,99,235,.10);
+        color: #3b82f6;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .table-wrapper {
+        overflow-x: auto;
+        width: 100%;
+    }
+
+    .attendance-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 600px;
+    }
+
+    .attendance-table th {
+        padding: 14px 15px;
+        background: var(--surface);
+        color: var(--muted);
+        text-align: left;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+        white-space: nowrap;
+    }
+
+    .attendance-table td {
+        padding: 15px;
+        border-bottom: 1px solid var(--border);
+        color: var(--text);
+        font-size: 13px;
+    }
+
+    .attendance-table tbody tr:hover {
+        background: var(--surface);
+    }
+
+    .student-name {
+        font-weight: 600;
+    }
+
+    .student-matricule {
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .status-options {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .status-option {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 10px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--text);
+        font-size: 12px;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+    .status-option:has(input:checked) {
+        background: rgba(37,99,235,.09);
+        border-color: #3b82f6;
+        color: #3b82f6;
+    }
+
+    .status-option input {
+        accent-color: #2563eb;
+        margin: 0;
+    }
+
+    .session-details {
+        margin-top: 22px;
+        padding-top: 22px;
+        border-top: 1px solid var(--border);
+    }
+
+    .session-details h3 {
+        color: var(--text);
+        font-size: 14px;
+        margin-bottom: 16px;
+    }
+
+    .submit-row {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 22px;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 35px 15px;
+        color: var(--muted);
+    }
+
+    .empty-state .empty-icon {
+        font-size: 30px;
+        margin-bottom: 12px;
+    }
+
+    .empty-state h3 {
+        color: var(--text);
+        font-size: 15px;
+        margin-bottom: 7px;
+    }
+
+    .empty-state p {
+        font-size: 12px;
+    }
+
+    .attendance-note {
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 12px;
+    }
+
+    @media(max-width: 650px) {
+        .attendance-card {
+            padding: 18px;
+        }
+
+        .attendance-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .submit-row .attendance-btn {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="attendance-page">
+
+    <div class="attendance-heading">
+        <div>
+            <h1>Gestion des présences</h1>
+            <p>Créez des séances et suivez la présence de vos étudiants.</p>
+        </div>
+    </div>
+
+
+    <!-- Module and group selection -->
+    <div class="attendance-card">
+
+        <div class="section-heading">
+            <div class="section-icon">▤</div>
+            <div>
+                <h2>Sélection du groupe</h2>
+                <p>Choisissez le module et le groupe concernés.</p>
+            </div>
+        </div>
+
+        <form method="GET" action="{{ url_for('attendance') }}">
+
+            <div class="attendance-grid">
+
+                <div class="attendance-field">
+                    <label for="module_id">Module</label>
+
+                    <select
+                        id="module_id"
+                        name="module_id"
+                        required
+                        onchange="this.form.submit()"
+                    >
+                        <option value="">Choisir un module</option>
+
+                        {% for module in modules %}
+                            <option
+                                value="{{ module.id }}"
+                                {% if selected_module_id == module.id %}selected{% endif %}
+                            >
+                                {{ module.name }} ({{ module.code }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+
+                <div class="attendance-field">
+                    <label for="group_name">Groupe</label>
+
+                    <select
+                        id="group_name"
+                        name="group_name"
+                        required
+                        onchange="this.form.submit()"
+                        {% if not selected_module %}disabled{% endif %}
+                    >
+                        <option value="">Choisir un groupe</option>
+
+                        {% for group in groups %}
+                            <option
+                                value="{{ group }}"
+                                {% if selected_group == group %}selected{% endif %}
+                            >
+                                {{ group }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+            </div>
+
+            <p class="attendance-note">
+                Sélectionnez d'abord un module, puis choisissez le groupe.
+            </p>
+
+        </form>
+    </div>
+
+
+    {% if selected_module and selected_group %}
+
+        {% if enrollments %}
+
+            <!-- One POST form for session details AND attendance -->
+            <form method="POST" action="{{ url_for('attendance') }}">
+
+                <input
+                    type="hidden"
+                    name="module_id"
+                    value="{{ selected_module.id }}"
+                >
+
+                <input
+                    type="hidden"
+                    name="group_name"
+                    value="{{ selected_group }}"
+                >
+
+
+                <div class="attendance-card">
+
+                    <div class="students-header">
+                        <div>
+                            <h2>Liste des étudiants</h2>
+                            <p style="color:var(--muted);font-size:12px;margin-top:5px;">
+                                {{ selected_module.name }} · Groupe {{ selected_group }}
+                            </p>
+                        </div>
+
+                        <span class="student-count">
+                            {{ enrollments|length }} étudiant(s)
+                        </span>
+                    </div>
+
+
+                    <div class="table-wrapper">
+                        <table class="attendance-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Matricule</th>
+                                    <th>Nom</th>
+                                    <th>Prénom</th>
+                                    <th>Statut de présence</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for enrollment in enrollments %}
+                                    <tr>
+
+                                        <td class="student-matricule">
+                                            {{ enrollment.student.matricule }}
+                                        </td>
+
+                                        <td class="student-name">
+                                            {{ enrollment.student.last_name }}
+                                        </td>
+
+                                        <td>
+                                            {{ enrollment.student.first_name }}
+                                        </td>
+
+                                        <td>
+                                            <div class="status-options">
+
+                                                <label class="status-option">
+                                                    <input
+                                                        type="radio"
+                                                        name="attendance_{{ enrollment.id }}"
+                                                        value="present"
+                                                        checked
+                                                    >
+                                                    Présent
+                                                </label>
+
+                                                <label class="status-option">
+                                                    <input
+                                                        type="radio"
+                                                        name="attendance_{{ enrollment.id }}"
+                                                        value="absent"
+                                                    >
+                                                    Absent
+                                                </label>
+
+                                            </div>
+                                        </td>
+
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+
+                        </table>
+                    </div>
+
+
+                    <!-- Session details are inside the SAME form -->
+                    <div class="session-details">
+
+                        <h3>Informations de la séance</h3>
+
+                        <div class="attendance-grid">
+
+                            <div class="attendance-field">
+                                <label for="session_date">
+                                    Date de la séance
+                                </label>
+
+                                <input
+                                    type="date"
+                                    id="session_date"
+                                    name="session_date"
+                                    value="{{ today }}"
+                                    required
+                                >
+                            </div>
+
+
+                            <div class="attendance-field">
+                                <label for="session_type">
+                                    Type de séance
+                                </label>
+
+                                <select
+                                    id="session_type"
+                                    name="session_type"
+                                    required
+                                >
+                                    <option value="">Choisir le type</option>
+                                    <option value="Cours">Cours</option>
+                                    <option value="TD">TD</option>
+                                    <option value="TP">TP</option>
+                                </select>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="submit-row">
+                        <button type="submit" class="attendance-btn">
+                            ✓ Enregistrer la séance et les présences
+                        </button>
+                    </div>
+
+                </div>
+
+            </form>
+
+        {% else %}
+
+            <div class="attendance-card">
+                <div class="empty-state">
+                    <div class="empty-icon">♧</div>
+                    <h3>Aucun étudiant dans ce groupe</h3>
+                    <p>Ajoutez des étudiants à ce groupe avant de créer une feuille de présence.</p>
+                </div>
+            </div>
+
+        {% endif %}
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,556 @@
+
+{% extends "base.html" %}
+
+{% block title %}Gestion des notes | ClasseNote{% endblock %}
+{% block page_name %}Gestion des notes{% endblock %}
+
+{% block extra_css %}
+<style>
+    .grades-page {
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+    }
+
+    .grades-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .grades-heading h1 {
+        color: var(--text);
+        font-size: 25px;
+        font-weight: 750;
+        margin-bottom: 6px;
+    }
+
+    .grades-heading p {
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    .grades-info {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 20px;
+    }
+
+    .grades-info h2 {
+        font-size: 15px;
+        color: var(--text);
+        margin-bottom: 5px;
+    }
+
+    .grades-info p {
+        font-size: 12px;
+        color: var(--muted);
+    }
+
+    .grades-filters {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .grades-field label {
+        display: block;
+        color: var(--text);
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .grades-field select {
+        width: 100%;
+        padding: 11px 12px;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        background: var(--surface);
+        color: var(--text);
+        font: inherit;
+        font-size: 13px;
+        outline: none;
+    }
+
+    .grades-field select:focus {
+        border-color: #3b82f6;
+    }
+
+    .grades-panel {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 22px;
+        min-width: 0;
+    }
+
+    .grades-panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    .grades-panel-header h2 {
+        font-size: 16px;
+        color: var(--text);
+    }
+
+    .grades-panel-header p {
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 5px;
+    }
+
+    .grade-count {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        padding: 7px 11px;
+        border-radius: 20px;
+        font-size: 11px;
+        color: var(--muted);
+    }
+
+    .grades-table-wrap {
+        overflow-x: auto;
+    }
+
+    .grades-table {
+        width: 100%;
+        min-width: 700px;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    .grades-table th {
+        background: var(--surface);
+        color: var(--muted);
+        padding: 13px 11px;
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+    }
+
+    .grades-table td {
+        padding: 13px 11px;
+        border-bottom: 1px solid var(--border);
+        color: var(--text);
+        font-size: 12px;
+    }
+
+    .grades-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .student-name {
+        font-weight: 700;
+    }
+
+    .student-matricule {
+        display: block;
+        font-size: 10px;
+        color: var(--muted);
+        margin-top: 4px;
+    }
+
+    .grade-input {
+        width: 75px;
+        padding: 9px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--surface);
+        color: var(--text);
+        font: inherit;
+        font-size: 12px;
+        outline: none;
+    }
+
+    .grade-input:focus {
+        border-color: #3b82f6;
+    }
+
+    .grade-input.invalid {
+        border-color: #dc4545;
+    }
+
+    .average-value {
+        display: inline-block;
+        min-width: 58px;
+        text-align: center;
+        padding: 7px 9px;
+        background: var(--surface);
+        border-radius: 7px;
+        color: var(--text);
+        font-weight: 700;
+    }
+
+    .save-grades {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 18px;
+        border: none;
+        border-radius: 9px;
+        background: #2563eb;
+        color: white;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+    .save-grades:hover {
+        background: #1d4ed8;
+    }
+
+    .grades-footer {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 18px;
+    }
+
+    .grades-empty {
+        text-align: center;
+        padding: 40px 15px;
+        color: var(--muted);
+    }
+
+    .grades-empty-icon {
+        font-size: 32px;
+        margin-bottom: 12px;
+    }
+
+    .grades-empty h3 {
+        color: var(--text);
+        font-size: 15px;
+        margin-bottom: 7px;
+    }
+
+    .grades-empty p {
+        font-size: 12px;
+    }
+
+    .grades-note {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 12px;
+    }
+
+    @media(max-width: 600px) {
+        .grades-filters {
+            grid-template-columns: 1fr;
+        }
+
+        .grades-heading h1 {
+            font-size: 21px;
+        }
+
+        .grades-panel,
+        .grades-info {
+            padding: 15px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="grades-page">
+
+    <section class="grades-heading">
+        <div>
+            <h1>Gestion des notes</h1>
+            <p>Consultez et gérez les résultats de vos étudiants.</p>
+        </div>
+    </section>
+
+
+    <!-- Module and group selection -->
+    <section class="grades-info">
+
+        <h2>Sélection du groupe</h2>
+        <p>Choisissez un module et un groupe pour afficher les étudiants.</p>
+
+        <form method="GET" action="{{ url_for('grades') }}"
+              class="grades-filters">
+
+            <div class="grades-field">
+                <label for="module_id">Module</label>
+
+                <select name="module_id" id="module_id"
+                        onchange="this.form.submit()" required>
+
+                    <option value="">Choisir un module</option>
+
+                    {% for module in modules %}
+                        <option value="{{ module.id }}"
+                            {% if selected_module_id == module.id %}selected{% endif %}>
+                            {{ module.name }} ({{ module.code }})
+                        </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+
+            <div class="grades-field">
+                <label for="group_name">Groupe</label>
+
+                <select name="group_name" id="group_name"
+                        onchange="this.form.submit()"
+                        {% if not selected_module %}disabled{% endif %}>
+
+                    <option value="">Choisir un groupe</option>
+
+                    {% for group in groups %}
+                        <option value="{{ group }}"
+                            {% if selected_group == group %}selected{% endif %}>
+                            {{ group }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+        </form>
+
+    </section>
+
+
+    {% if selected_module and selected_group %}
+
+        <section class="grades-panel">
+
+            <div class="grades-panel-header">
+                <div>
+                    <h2>{{ selected_module.name }}</h2>
+                    <p>Groupe : {{ selected_group }} · Notes sur 20</p>
+                </div>
+
+                <span class="grade-count">
+                    {{ enrollments|length }} étudiant(s)
+                </span>
+            </div>
+
+
+            {% if enrollments %}
+
+                <form method="POST" action="{{ url_for('grades') }}">
+
+                    <input type="hidden" name="module_id"
+                           value="{{ selected_module.id }}">
+
+                    <input type="hidden" name="group_name"
+                           value="{{ selected_group }}">
+
+
+                    <div class="grades-table-wrap">
+
+                        <table class="grades-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Étudiant</th>
+                                    <th>TD / 20</th>
+                                    <th>TP / 20</th>
+                                    <th>Examen / 20</th>
+                                    <th>Moyenne</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                {% for enrollment in enrollments %}
+
+                                    {% set grade = enrollment.grade %}
+
+                                    <tr class="grade-row">
+
+                                        <td>
+                                            <span class="student-name">
+                                                {{ enrollment.student.last_name }}
+                                                {{ enrollment.student.first_name }}
+                                            </span>
+
+                                            <span class="student-matricule">
+                                                {{ enrollment.student.matricule }}
+                                            </span>
+                                        </td>
+
+
+                                        <td>
+                                            <input
+                                                type="number"
+                                                class="grade-input grade-field"
+                                                name="td_grade_{{ enrollment.id }}"
+                                                min="0" max="20" step="0.01"
+                                                placeholder="—"
+                                                value="{{ grade.td_grade if grade and grade.td_grade is not none else '' }}"
+                                            >
+                                        </td>
+
+
+                                        <td>
+                                            <input
+                                                type="number"
+                                                class="grade-input grade-field"
+                                                name="tp_grade_{{ enrollment.id }}"
+                                                min="0" max="20" step="0.01"
+                                                placeholder="—"
+                                                value="{{ grade.tp_grade if grade and grade.tp_grade is not none else '' }}"
+                                            >
+                                        </td>
+
+
+                                        <td>
+                                            <input
+                                                type="number"
+                                                class="grade-input grade-field"
+                                                name="exam_grade_{{ enrollment.id }}"
+                                                min="0" max="20" step="0.01"
+                                                placeholder="—"
+                                                value="{{ grade.exam_grade if grade and grade.exam_grade is not none else '' }}"
+                                            >
+                                        </td>
+
+
+                                        <td>
+                                            <span class="average-value">
+                                                {{ grade.average if grade and grade.average is not none else '—' }}
+                                            </span>
+                                        </td>
+
+                                    </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+
+                    <p class="grades-note">
+                        La moyenne est calculée à partir des notes renseignées.
+                        Les champs vides ne sont pas pris en compte.
+                    </p>
+
+
+                    <div class="grades-footer">
+                        <button type="submit" class="save-grades">
+                            ✓ Enregistrer les notes
+                        </button>
+                    </div>
+
+                </form>
+
+            {% else %}
+
+                <div class="grades-empty">
+                    <div class="grades-empty-icon">♙</div>
+                    <h3>Aucun étudiant dans ce groupe</h3>
+                    <p>Ajoutez des étudiants à ce groupe pour commencer.</p>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    {% elif selected_module %}
+
+        <section class="grades-panel">
+            <div class="grades-empty">
+                <div class="grades-empty-icon">▤</div>
+                <h3>Sélectionnez un groupe</h3>
+                <p>Choisissez un groupe pour afficher sa liste d'étudiants.</p>
+            </div>
+        </section>
+
+    {% else %}
+
+        <section class="grades-panel">
+            <div class="grades-empty">
+                <div class="grades-empty-icon">▣</div>
+                <h3>Bienvenue dans la gestion des notes</h3>
+                <p>Sélectionnez un module pour commencer.</p>
+            </div>
+        </section>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+<script>
+    document.querySelectorAll(".grade-row").forEach(row => {
+
+        const inputs = row.querySelectorAll(".grade-field");
+        const averageDisplay = row.querySelector(".average-value");
+
+        function updateAverage() {
+            const values = [];
+
+            inputs.forEach(input => {
+                const value = input.value.trim();
+
+                if (value !== "" && !input.classList.contains("invalid")) {
+                    values.push(Number(value));
+                }
+            });
+
+            if (values.length === 0) {
+                averageDisplay.textContent = "—";
+                return;
+            }
+
+            const average =
+                values.reduce((sum, value) => sum + value, 0) / values.length;
+
+            averageDisplay.textContent = average.toFixed(2);
+        }
+
+        inputs.forEach(input => {
+
+            input.addEventListener("input", () => {
+                const value = input.value.trim();
+
+                const invalid = value !== "" &&
+                    (!Number.isFinite(Number(value)) ||
+                     Number(value) < 0 ||
+                     Number(value) > 20);
+
+                input.classList.toggle("invalid", invalid);
+                updateAverage();
+            });
+
+        });
+
+        updateAverage();
+    });
+
+    document.querySelectorAll(".grades-table").forEach(table => {
+        table.closest("form").addEventListener("submit", event => {
+            const invalidInput = table.querySelector(".grade-input.invalid");
+
+            if (invalidInput) {
+                event.preventDefault();
+                alert("Les notes doivent être comprises entre 0 et 20.");
+                invalidInput.focus();
+            }
+        });
+    });
+</script>
+{% endblock %}

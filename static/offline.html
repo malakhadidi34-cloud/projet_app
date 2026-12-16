@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1e3a8a">
+    <title>ClasseNote - Hors connexion</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            background: #f5f7fb;
+            color: #172554;
+            font-family: Arial, sans-serif;
+            text-align: center;
+        }
+
+        .offline-card {
+            width: 100%;
+            max-width: 460px;
+            padding: 38px 28px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            box-shadow: 0 12px 35px rgba(15, 23, 42, .07);
+        }
+
+        .offline-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 22px;
+            display: grid;
+            place-items: center;
+            border-radius: 18px;
+            background: #eff6ff;
+            font-size: 30px;
+        }
+
+        h1 {
+            margin: 0 0 12px;
+            font-size: 23px;
+        }
+
+        p {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 12px 20px;
+            border: 0;
+            border-radius: 9px;
+            background: #2563eb;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <main class="offline-card">
+        <div class="offline-icon">📡</div>
+
+        <h1>ClasseNote</h1>
+
+        <h2>Vous êtes hors connexion</h2>
+
+        <p>
+            Une connexion Internet est nécessaire pour accéder aux données
+            et effectuer des modifications.
+        </p>
+
+        <p>
+            Reconnectez-vous puis actualisez la page.
+        </p>
+
+        <button onclick="window.location.reload()">
+            Réessayer
+        </button>
+    </main>
+</body>
+</html>

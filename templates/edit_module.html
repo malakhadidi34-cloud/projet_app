@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+
+{% block title %}Modifier un module | ClasseNote{% endblock %}
+{% block page_name %}Modifier un module{% endblock %}
+
+{% block extra_css %}
+<style>
+    .module-edit-page {
+        max-width: 760px;
+        margin: 10px auto;
+    }
+
+    .module-edit-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+    }
+
+    .module-edit-header {
+        padding: 25px 28px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .module-edit-icon {
+        width: 48px;
+        height: 48px;
+        display: grid;
+        place-items: center;
+        background: rgba(37, 99, 235, .10);
+        color: #3b82f6;
+        border-radius: 12px;
+        font-size: 22px;
+    }
+
+    .module-edit-header h1 {
+        color: var(--text);
+        font-size: 21px;
+        margin: 0 0 5px;
+    }
+
+    .module-edit-header p {
+        color: var(--muted);
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .module-edit-form {
+        padding: 27px 28px;
+    }
+
+    .module-edit-fields {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .module-edit-field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .module-edit-field label {
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .module-edit-field input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px 13px;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        background: var(--surface);
+        color: var(--text);
+        font-size: 13px;
+        outline: none;
+    }
+
+    .module-edit-field input:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, .12);
+    }
+
+    .module-edit-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 28px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border);
+    }
+
+    .module-edit-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 11px 18px;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .module-edit-save {
+        background: #2563eb;
+        color: white;
+        border: none;
+    }
+
+    .module-edit-cancel {
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+    }
+
+    @media (max-width: 550px) {
+        .module-edit-header,
+        .module-edit-form {
+            padding: 20px;
+        }
+
+        .module-edit-fields {
+            grid-template-columns: 1fr;
+        }
+
+        .module-edit-footer {
+            flex-direction: column-reverse;
+        }
+
+        .module-edit-btn {
+            width: 100%;
+            box-sizing: border-box;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="module-edit-page">
+    <div class="module-edit-card">
+
+        <div class="module-edit-header">
+            <div class="module-edit-icon">✎</div>
+            <div>
+                <h1>Modifier le module</h1>
+                <p>Modifiez les informations de votre module.</p>
+            </div>
+        </div>
+
+        <form method="POST" class="module-edit-form">
+            <div class="module-edit-fields">
+
+                <div class="module-edit-field">
+                    <label for="name">Nom du module</label>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        value="{{ module.name }}"
+                        required
+                    >
+                </div>
+
+                <div class="module-edit-field">
+                    <label for="code">Code du module</label>
+                    <input
+                        type="text"
+                        id="code"
+                        name="code"
+                        value="{{ module.code }}"
+                        required
+                    >
+                </div>
+
+                <div class="module-edit-field">
+                    <label for="semester">Semestre</label>
+                    <input
+                        type="text"
+                        id="semester"
+                        name="semester"
+                        value="{{ module.semester or '' }}"
+                        placeholder="Ex : S1 ou S2"
+                        required
+                    >
+                </div>
+
+            </div>
+
+            <div class="module-edit-footer">
+                <a href="{{ url_for('modules') }}"
+                   class="module-edit-btn module-edit-cancel">
+                    Annuler
+                </a>
+
+                <button type="submit"
+                        class="module-edit-btn module-edit-save">
+                    Enregistrer les modifications
+                </button>
+            </div>
+        </form>
+
+    </div>
+</div>
+{% endblock %}

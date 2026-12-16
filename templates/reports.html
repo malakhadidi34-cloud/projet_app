@@ -1,0 +1,494 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Rapports | ClasseNote{% endblock %}
+{% block page_name %}Rapports{% endblock %}
+
+{% block extra_css %}
+<style>
+.reports-page {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.reports-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.reports-header h2 {
+    margin: 0 0 7px;
+    font-size: 23px;
+    font-weight: 750;
+    color: var(--text-primary);
+}
+
+.reports-header p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+.report-card, .report-stat {
+    background: var(--card-bg, var(--surface));
+    border: 1px solid var(--border-color, var(--border));
+    border-radius: 15px;
+    padding: 22px;
+}
+
+.report-filter {
+    display: flex;
+    align-items: end;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.report-filter .field {
+    flex: 1;
+    min-width: 220px;
+}
+
+.report-filter label {
+    display: block;
+    margin-bottom: 9px;
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.report-filter select {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 14px;
+    border: 1px solid var(--border-color, var(--border));
+    border-radius: 10px;
+    background: var(--input-bg, var(--surface));
+    color: var(--text-primary);
+    font-size: 14px;
+    color-scheme: light;
+}
+
+html[data-theme="dark"] .report-filter select {
+    color-scheme: dark;
+}
+
+.report-filter select:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59,130,246,.13);
+}
+
+.report-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 12px 18px;
+    border: 1px solid #2563eb;
+    border-radius: 10px;
+    background: #2563eb;
+    color: #fff;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.report-btn:hover {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    transform: translateY(-1px);
+}
+
+.report-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.report-stat {
+    position: relative;
+    overflow: hidden;
+}
+
+.report-stat::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: #3b82f6;
+}
+
+.report-stat span {
+    display: block;
+    margin-bottom: 12px;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.report-stat strong {
+    display: block;
+    color: var(--text-primary);
+    font-size: 29px;
+    font-weight: 800;
+    letter-spacing: -.5px;
+}
+
+.report-stat small {
+    display: block;
+    margin-top: 7px;
+    color: var(--text-secondary);
+    font-size: 11px;
+}
+
+.report-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.report-section-title {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: 17px;
+    font-weight: 750;
+}
+
+.report-count {
+    padding: 6px 11px;
+    border-radius: 20px;
+    background: rgba(59,130,246,.11);
+    color: #3b82f6;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.report-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.report-table {
+    width: 100%;
+    min-width: 900px;
+    border-collapse: collapse;
+}
+
+.report-table th {
+    padding: 14px 12px;
+    background: var(--input-bg, var(--surface));
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-weight: 750;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.report-table td {
+    padding: 15px 12px;
+    border-bottom: 1px solid var(--border-color, var(--border));
+    color: var(--text-primary);
+    font-size: 13px;
+}
+
+.report-table tbody tr:hover {
+    background: rgba(59,130,246,.045);
+}
+
+.report-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.student-name {
+    font-weight: 700;
+}
+
+.student-id {
+    display: block;
+    margin-top: 4px;
+    color: var(--text-secondary);
+    font-size: 11px;
+}
+
+.average {
+    color: #3b82f6 !important;
+    font-weight: 800;
+}
+
+.decision {
+    display: inline-flex;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.decision-admis {
+    background: rgba(22,163,74,.12);
+    color: #16a34a;
+}
+
+.decision-ajourne {
+    background: rgba(239,68,68,.12);
+    color: #ef4444;
+}
+
+.decision-pending {
+    background: rgba(148,163,184,.18);
+    color: var(--text-secondary);
+}
+
+.absence-number {
+    font-weight: 700;
+}
+
+.report-view-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 13px;
+    border: 1px solid rgba(59,130,246,.4);
+    border-radius: 8px;
+    color: #3b82f6;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.report-view-btn:hover {
+    background: #2563eb;
+    color: white;
+}
+
+.empty-report {
+    padding: 40px 18px;
+    text-align: center;
+    color: var(--text-secondary);
+}
+
+.empty-report h3 {
+    margin: 0 0 9px;
+    color: var(--text-primary);
+    font-size: 17px;
+}
+
+.empty-report p {
+    margin: 0;
+    font-size: 13px;
+}
+
+@media(max-width: 800px) {
+    .report-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 550px) {
+    .report-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .report-card, .report-stat {
+        padding: 17px;
+    }
+
+    .report-filter .field,
+    .report-filter button {
+        width: 100%;
+    }
+
+    .reports-header .report-btn {
+        width: 100%;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="reports-page">
+
+    <div class="reports-header">
+        <div>
+            <h2>Rapports académiques</h2>
+            <p>Consultez les résultats et les absences de vos étudiants.</p>
+        </div>
+
+        {% if selected_module %}
+        <a href="{{ url_for('export_report', module_id=selected_module.id) }}"
+           class="report-btn">
+            <span>↓</span> Exporter vers Excel
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="report-card">
+        <form method="GET" action="{{ url_for('reports') }}" class="report-filter">
+            <div class="field">
+                <label for="module_id">Sélectionner un module</label>
+                <select name="module_id" id="module_id" required>
+                    <option value="">Choisir un module</option>
+                    {% for module in modules %}
+                    <option value="{{ module.id }}"
+                        {% if selected_module and selected_module.id == module.id %}selected{% endif %}>
+                        {{ module.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button type="submit" class="report-btn">
+                Afficher le rapport
+            </button>
+        </form>
+    </div>
+
+    {% if selected_module %}
+
+    {% set stats = namespace(
+        total_students=0,
+        total_absences=0,
+        average_sum=0,
+        average_count=0
+    ) %}
+
+    {% for row in report_rows %}
+        {% set stats.total_students = stats.total_students + 1 %}
+        {% set stats.total_absences = stats.total_absences + row.total_absences %}
+
+        {% if row.average is not none %}
+            {% set stats.average_sum = stats.average_sum + row.average %}
+            {% set stats.average_count = stats.average_count + 1 %}
+        {% endif %}
+    {% endfor %}
+
+    <div class="report-stats">
+        <div class="report-stat">
+            <span>Total des étudiants</span>
+            <strong>{{ stats.total_students }}</strong>
+            <small>Inscrits dans ce module</small>
+        </div>
+
+        <div class="report-stat">
+            <span>Moyenne générale</span>
+            <strong>
+                {% if stats.average_count > 0 %}
+                    {{ "%.2f"|format(stats.average_sum / stats.average_count) }}/20
+                {% else %}
+                    —
+                {% endif %}
+            </strong>
+            <small>Moyenne des étudiants ayant une note</small>
+        </div>
+
+        <div class="report-stat">
+            <span>Total des absences</span>
+            <strong>{{ stats.total_absences }}</strong>
+            <small>Pour l'ensemble du module</small>
+        </div>
+    </div>
+
+    <div class="report-card">
+        <div class="report-section-heading">
+            <h3 class="report-section-title">
+                Bilan du module : {{ selected_module.name }}
+            </h3>
+            <span class="report-count">{{ stats.total_students }} étudiant(s)</span>
+        </div>
+
+        {% if report_rows %}
+        <div class="report-table-wrapper">
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>Étudiant</th>
+                        <th>Groupe</th>
+                        <th>Moyenne</th>
+                        <th>Séances</th>
+                        <th>Absences</th>
+                        <th>Justifiées</th>
+                        <th>Non justifiées</th>
+                        <th>Décision</th>
+                        <th>Détails</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for row in report_rows %}
+                    <tr>
+                        <td>
+                            <span class="student-name">
+                                {{ row.student.last_name }} {{ row.student.first_name }}
+                            </span>
+                            <span class="student-id">{{ row.student.matricule }}</span>
+                        </td>
+
+                        <td>{{ row.enrollment.group_name }}</td>
+
+                        <td class="average">
+                            {% if row.average is not none %}
+                                {{ "%.2f"|format(row.average) }}/20
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+
+                        <td>{{ row.total_sessions }}</td>
+                        <td class="absence-number">{{ row.total_absences }}</td>
+                        <td>{{ row.justified }}</td>
+                        <td>{{ row.unjustified }}</td>
+
+                        <td>
+                            {% if row.decision == 'Admis' %}
+                                <span class="decision decision-admis">Admis</span>
+                            {% elif row.decision == 'Ajourné' %}
+                                <span class="decision decision-ajourne">Ajourné</span>
+                            {% else %}
+                                <span class="decision decision-pending">Non calculée</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <a href="{{ url_for('student_report', enrollment_id=row.enrollment.id) }}"
+                               class="report-view-btn">
+                                Voir
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+        <div class="empty-report">
+            <h3>Aucun étudiant inscrit</h3>
+            <p>Aucun étudiant n'est inscrit à ce module pour le moment.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    {% else %}
+
+    <div class="report-card empty-report">
+        <h3>Aucun module sélectionné</h3>
+        <p>Sélectionnez un module pour consulter son rapport académique.</p>
+    </div>
+
+    {% endif %}
+
+</div>
+{% endblock %}

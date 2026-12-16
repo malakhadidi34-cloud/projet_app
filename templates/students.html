@@ -1,0 +1,603 @@
+
+{% extends "base.html" %}
+
+{% block title %}Gestion des étudiants | ClasseNote{% endblock %}
+{% block page_name %}Gestion des étudiants{% endblock %}
+
+{% block extra_css %}
+<style>
+    .students-page {
+        display: flex;
+        flex-direction: column;
+        gap: 23px;
+    }
+
+    .students-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .students-heading h1 {
+        color: var(--text);
+        font-size: 26px;
+        font-weight: 750;
+        margin: 0 0 6px;
+    }
+
+    .students-heading p {
+        color: var(--muted);
+        font-size: 14px;
+        margin: 0;
+    }
+
+    .students-count {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        padding: 10px 15px;
+        border-radius: 10px;
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .students-panel {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 15px;
+        padding: 23px;
+    }
+
+    .students-panel-header {
+        margin-bottom: 22px;
+    }
+
+    .students-panel-header h2 {
+        color: var(--text);
+        font-size: 17px;
+        margin: 0 0 6px;
+    }
+
+    .students-panel-header p {
+        color: var(--muted);
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .students-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 17px;
+    }
+
+    .students-field {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .students-field label {
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .students-field input,
+    .students-field select {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px 13px;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        background: var(--surface);
+        color: var(--text);
+        font-size: 13px;
+        outline: none;
+        transition: .2s;
+    }
+
+    .students-field input:focus,
+    .students-field select:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59,130,246,.12);
+    }
+
+    .students-field input::placeholder {
+        color: var(--muted);
+    }
+
+    .students-submit {
+        margin-top: 20px;
+        background: #2563eb;
+        color: white;
+        border: none;
+        padding: 12px 18px;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+    .students-submit:hover {
+        background: #1d4ed8;
+        transform: translateY(-1px);
+    }
+
+    .students-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+    }
+
+    .students-toolbar h2 {
+        color: var(--text);
+        font-size: 17px;
+        margin: 0 0 6px;
+    }
+
+    .students-toolbar p {
+        color: var(--muted);
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .students-search-form {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        flex-wrap: wrap;
+    }
+
+    .students-search-form input,
+    .students-search-form select {
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        background: var(--surface);
+        color: var(--text);
+        outline: none;
+        font-size: 12px;
+        min-width: 150px;
+    }
+
+    .students-search-form input:focus,
+    .students-search-form select:focus {
+        border-color: #3b82f6;
+    }
+
+    .students-search-btn {
+        padding: 10px 15px;
+        border: none;
+        border-radius: 9px;
+        background: #2563eb;
+        color: white;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .students-reset {
+        color: #3b82f6;
+        font-size: 12px;
+        text-decoration: none;
+        font-weight: 600;
+        padding: 8px;
+    }
+
+    .students-reset:hover {
+        text-decoration: underline;
+    }
+
+    .students-table-wrap {
+        overflow-x: auto;
+    }
+
+    .students-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 750px;
+        text-align: left;
+    }
+
+    .students-table th {
+        padding: 13px 12px;
+        background: var(--surface);
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 650;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .students-table td {
+        padding: 14px 12px;
+        color: var(--text);
+        font-size: 12px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .students-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .students-table tbody tr:hover {
+        background: var(--surface);
+    }
+
+    .student-name {
+        font-weight: 650;
+    }
+
+    .student-matricule {
+        color: var(--muted);
+        font-family: monospace;
+        font-size: 12px;
+    }
+
+    .student-module {
+        font-weight: 600;
+    }
+
+    .student-group {
+        display: inline-block;
+        background: rgba(37,99,235,.10);
+        color: #3b82f6;
+        padding: 5px 9px;
+        border-radius: 7px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .student-actions {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    .student-edit,
+    .student-delete {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 7px 10px;
+        border-radius: 7px;
+        border: none;
+        text-decoration: none;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .student-edit {
+        background: rgba(37,99,235,.10);
+        color: #3b82f6;
+    }
+
+    .student-delete {
+        background: rgba(220,53,69,.10);
+        color: #dc3545;
+    }
+
+    .student-edit:hover {
+        background: rgba(37,99,235,.18);
+    }
+
+    .student-delete:hover {
+        background: rgba(220,53,69,.18);
+    }
+
+    .students-empty {
+        text-align: center;
+        color: var(--muted);
+        padding: 35px 15px !important;
+    }
+
+    .students-alert {
+        padding: 12px 15px;
+        border-radius: 9px;
+        font-size: 13px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+    }
+
+    .students-alert.success {
+        border-color: rgba(34,197,94,.3);
+    }
+
+    .students-alert.danger {
+        border-color: rgba(220,53,69,.3);
+    }
+
+    .students-alert.warning {
+        border-color: rgba(245,158,11,.3);
+    }
+
+    @media (max-width: 700px) {
+        .students-form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .students-panel {
+            padding: 17px;
+        }
+
+        .students-search-form {
+            width: 100%;
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .students-search-form input,
+        .students-search-form select {
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .students-search-btn {
+            padding: 12px;
+        }
+
+        .students-heading h1 {
+            font-size: 22px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="students-page">
+
+    <!-- Page heading -->
+    <div class="students-heading">
+        <div>
+            <h1>Gestion des étudiants</h1>
+            <p>Gérez les inscriptions et les informations de vos étudiants.</p>
+        </div>
+
+        <div class="students-count">
+            {{ enrollments|length }} inscription(s)
+        </div>
+    </div>
+
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="students-alert {{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+
+    <!-- Add student -->
+    <section class="students-panel">
+
+        <div class="students-panel-header">
+            <h2>＋ Ajouter un étudiant</h2>
+            <p>Complétez les informations pour inscrire un étudiant à un module.</p>
+        </div>
+
+        <form method="POST">
+
+            <div class="students-form-grid">
+
+                <div class="students-field">
+                    <label for="matricule">Matricule</label>
+                    <input
+                        type="text"
+                        id="matricule"
+                        name="matricule"
+                        placeholder="Ex : 20260001"
+                        required
+                    >
+                </div>
+
+                <div class="students-field">
+                    <label for="last_name">Nom</label>
+                    <input
+                        type="text"
+                        id="last_name"
+                        name="last_name"
+                        placeholder="Nom de famille"
+                        required
+                    >
+                </div>
+
+                <div class="students-field">
+                    <label for="first_name">Prénom</label>
+                    <input
+                        type="text"
+                        id="first_name"
+                        name="first_name"
+                        placeholder="Prénom de l'étudiant"
+                        required
+                    >
+                </div>
+
+                <div class="students-field">
+                    <label for="module_id">Module</label>
+                    <select id="module_id" name="module_id" required>
+                        <option value="">Choisir un module</option>
+
+                        {% for module in modules %}
+                            <option value="{{ module.id }}">
+                                {{ module.name }} ({{ module.code }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="students-field">
+                    <label for="group_name">Groupe</label>
+                    <input
+                        type="text"
+                        id="group_name"
+                        name="group_name"
+                        placeholder="Ex : G1"
+                    >
+                </div>
+
+            </div>
+
+            <button type="submit" class="students-submit">
+                Ajouter l'étudiant
+            </button>
+
+        </form>
+
+    </section>
+
+
+    <!-- Students list -->
+    <section class="students-panel">
+
+        <div class="students-toolbar">
+
+            <div>
+                <h2>Liste des étudiants</h2>
+                <p>Consultez, recherchez et gérez vos inscriptions.</p>
+            </div>
+
+            <form method="GET" class="students-search-form">
+
+                <input
+                    type="text"
+                    name="search"
+                    placeholder="Matricule ou nom..."
+                    value="{{ search }}"
+                >
+
+                <select name="module_id">
+                    <option value="">Tous les modules</option>
+
+                    {% for module in modules %}
+                        <option
+                            value="{{ module.id }}"
+                            {% if module_filter == module.id %}selected{% endif %}
+                        >
+                            {{ module.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <button type="submit" class="students-search-btn">
+                    Rechercher
+                </button>
+
+                <a href="{{ url_for('students') }}" class="students-reset">
+                    Réinitialiser
+                </a>
+
+            </form>
+
+        </div>
+
+
+        <div class="students-table-wrap">
+
+            <table class="students-table">
+
+                <thead>
+                    <tr>
+                        <th>Matricule</th>
+                        <th>Nom</th>
+                        <th>Prénom</th>
+                        <th>Module</th>
+                        <th>Groupe</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for enrollment in enrollments %}
+
+                    <tr>
+                        <td>
+                            <span class="student-matricule">
+                                {{ enrollment.student.matricule }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="student-name">
+                                {{ enrollment.student.last_name }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ enrollment.student.first_name }}
+                        </td>
+
+                        <td>
+                            <span class="student-module">
+                                {{ enrollment.module.name }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="student-group">
+                                {{ enrollment.group_name or '-' }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="student-actions">
+
+                                <a
+                                    class="student-edit"
+                                    href="{{ url_for('edit_student', enrollment_id=enrollment.id) }}"
+                                >
+                                    Modifier
+                                </a>
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('delete_student', enrollment_id=enrollment.id) }}"
+                                    onsubmit="return confirm('Supprimer cette inscription au module ?');"
+                                >
+                                    <button
+                                        class="student-delete"
+                                        type="submit"
+                                    >
+                                        Supprimer
+                                    </button>
+                                </form>
+
+                            </div>
+                        </td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="6" class="students-empty">
+                            Aucun étudiant trouvé.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

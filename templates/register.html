@@ -1,0 +1,479 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscription | ClasseNote</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+            background: #f5f7fc;
+            color: #17243a;
+        }
+
+        .register-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 100vh;
+        }
+
+        /* LEFT PANEL */
+
+        .brand-panel {
+            background: linear-gradient(145deg, #101c35, #172f59 65%, #1d4d91);
+            color: white;
+            padding: 55px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .brand-panel::before,
+        .brand-panel::after {
+            content: "";
+            position: absolute;
+            border: 1px solid rgba(255,255,255,.08);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .brand-panel::before {
+            width: 450px;
+            height: 450px;
+            right: -180px;
+            top: 100px;
+        }
+
+        .brand-panel::after {
+            width: 650px;
+            height: 650px;
+            right: -280px;
+            top: 0;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 13px;
+            background: #3478ed;
+            display: grid;
+            place-items: center;
+            font-size: 23px;
+            font-weight: 800;
+            box-shadow: 0 7px 20px rgba(0,0,0,.15);
+        }
+
+        .brand-logo h1 {
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: -.7px;
+        }
+
+        .brand-content {
+            max-width: 490px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .brand-tag {
+            display: inline-block;
+            padding: 8px 13px;
+            background: rgba(255,255,255,.10);
+            border: 1px solid rgba(255,255,255,.13);
+            border-radius: 30px;
+            color: #c5d9ff;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: .5px;
+            margin-bottom: 25px;
+        }
+
+        .brand-content h2 {
+            font-size: clamp(32px, 4vw, 48px);
+            line-height: 1.18;
+            letter-spacing: -1.7px;
+            margin-bottom: 20px;
+        }
+
+        .brand-content h2 span {
+            color: #70a7ff;
+        }
+
+        .brand-content p {
+            color: #b8c8e2;
+            font-size: 14px;
+            line-height: 1.9;
+            max-width: 410px;
+        }
+
+        .brand-footer {
+            color: #91a8ca;
+            font-size: 11px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* RIGHT PANEL */
+
+        .form-panel {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            background: #f8faff;
+        }
+
+        .register-box {
+            width: 100%;
+            max-width: 410px;
+        }
+
+        .mobile-logo {
+            display: none;
+        }
+
+        .welcome-text {
+            margin-bottom: 30px;
+        }
+
+        .small-label {
+            color: #3478ed;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        .welcome-text h2 {
+            font-size: 29px;
+            color: #14213a;
+            letter-spacing: -.8px;
+            margin-bottom: 9px;
+        }
+
+        .welcome-text p {
+            color: #8290a6;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .flash-message {
+            padding: 12px 14px;
+            border-radius: 9px;
+            background: #fff0f0;
+            color: #c24141;
+            border: 1px solid #ffdada;
+            font-size: 12px;
+            margin-bottom: 18px;
+        }
+
+        .form-group {
+            margin-bottom: 17px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #34435c;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 9px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9aa8bc;
+            font-size: 16px;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            height: 49px;
+            padding: 0 15px 0 44px;
+            border: 1px solid #dfe6f0;
+            border-radius: 10px;
+            background: white;
+            color: #17243a;
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+            transition: .2s;
+        }
+
+        .input-wrapper input::placeholder {
+            color: #aab5c5;
+        }
+
+        .input-wrapper input:focus {
+            border-color: #3478ed;
+            box-shadow: 0 0 0 4px rgba(52,120,237,.10);
+        }
+
+        .register-button {
+            width: 100%;
+            height: 50px;
+            margin-top: 7px;
+            border: none;
+            border-radius: 10px;
+            background: #2868d7;
+            color: white;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .2s;
+            box-shadow: 0 6px 15px rgba(40,104,215,.18);
+        }
+
+        .register-button:hover {
+            background: #1e56ba;
+            transform: translateY(-1px);
+            box-shadow: 0 9px 20px rgba(40,104,215,.25);
+        }
+
+        .login-text {
+            text-align: center;
+            margin-top: 25px;
+            color: #8290a6;
+            font-size: 12px;
+        }
+
+        .login-text a {
+            color: #2868d7;
+            font-weight: 700;
+            text-decoration: none;
+            margin-left: 4px;
+        }
+
+        .login-text a:hover {
+            text-decoration: underline;
+        }
+
+        .form-bottom {
+            margin-top: 35px;
+            text-align: center;
+            color: #a0aabc;
+            font-size: 11px;
+        }
+
+        @media(max-width: 850px) {
+            .register-layout {
+                grid-template-columns: 40% 60%;
+            }
+
+            .brand-panel {
+                padding: 35px;
+            }
+
+            .form-panel {
+                padding: 25px;
+            }
+        }
+
+        @media(max-width: 650px) {
+            .register-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .brand-panel {
+                display: none;
+            }
+
+            .form-panel {
+                min-height: 100vh;
+                padding: 30px 24px;
+            }
+
+            .mobile-logo {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+                margin-bottom: 45px;
+            }
+
+            .mobile-logo h1 {
+                font-size: 22px;
+                color: #17243a;
+            }
+
+            .welcome-text h2 {
+                font-size: 26px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="register-layout">
+
+    <!-- BRAND PANEL -->
+    <section class="brand-panel">
+
+        <div class="brand-logo">
+            <div class="logo-icon">C</div>
+            <h1>ClasseNote</h1>
+        </div>
+
+        <div class="brand-content">
+
+            <div class="brand-tag">REJOIGNEZ CLASNOTE</div>
+
+            <h2>
+                Votre espace de travail,
+                <span>en un seul endroit.</span>
+            </h2>
+
+            <p>
+                Créez votre compte enseignant et commencez
+                à organiser vos modules, vos étudiants,
+                les présences et les résultats facilement.
+            </p>
+
+        </div>
+
+        <div class="brand-footer">
+            © 2026 ClasseNote. Tous droits réservés.
+        </div>
+
+    </section>
+
+
+    <!-- REGISTRATION FORM -->
+    <main class="form-panel">
+
+        <div class="register-box">
+
+            <div class="mobile-logo">
+                <div class="logo-icon">C</div>
+                <h1>ClasseNote</h1>
+            </div>
+
+            <div class="welcome-text">
+                <div class="small-label">Commencez ici</div>
+                <h2>Créer un compte enseignant</h2>
+                <p>
+                    Remplissez les informations ci-dessous
+                    pour créer votre espace.
+                </p>
+            </div>
+
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="flash-message">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endwith %}
+
+
+            <form method="POST">
+
+                <div class="form-group">
+                    <label for="name">Nom complet</label>
+
+                    <div class="input-wrapper">
+                        <span class="input-icon">♙</span>
+                        <input
+                            type="text"
+                            id="name"
+                            name="name"
+                            placeholder="Votre nom complet"
+                            autocomplete="name"
+                            required
+                        >
+                    </div>
+                </div>
+
+
+                <div class="form-group">
+                    <label for="email">Adresse e-mail</label>
+
+                    <div class="input-wrapper">
+                        <span class="input-icon">✉</span>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="exemple@email.com"
+                            autocomplete="email"
+                            required
+                        >
+                    </div>
+                </div>
+
+
+                <div class="form-group">
+                    <label for="password">Mot de passe</label>
+
+                    <div class="input-wrapper">
+                        <span class="input-icon">♙</span>
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Créer un mot de passe"
+                            autocomplete="new-password"
+                            required
+                            minlength="8"
+                        >
+                    </div>
+                </div>
+
+
+                <button type="submit" class="register-button">
+                    Créer mon compte →
+                </button>
+
+            </form>
+
+
+            <div class="login-text">
+                Déjà inscrit ?
+                <a href="{{ url_for('login') }}">Se connecter</a>
+            </div>
+
+            <div class="form-bottom">
+                Votre espace de gestion académique.
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>
